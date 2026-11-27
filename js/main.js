@@ -27,11 +27,12 @@ import {
   bringWindowToFront,
   getNextTopZIndex,
   restoreWindowPositions,
-  reflowColumnOnHeightChange,
   syncClockWindowSizeAndReflow,
   syncWindowHeightToGrid,
   syncAllWindowsToGrid,
   restoreLayoutForCurrentViewport,
+  cancelWindowSettle,
+  triggerWindowOpenAnimation,
   initDraggableWindows,
   initDesktopMarquee
 } from './windows.js';
@@ -119,7 +120,7 @@ function bindGlobalAndSettingsEvents() {
         '.win80-btn, .win80-bar-btn, .win80-icon-btn, .win80-close-btn, .sticky-note-btn, .group-filter-tab, .cal-cell, .quicklink-tile, .mac-menubar-item, .mac-menubar-tray-btn'
       );
       if (!btn) return;
-      if (btn.closest('#calc-keypad, #win-timer')) return;
+      if (btn.closest('#calc-keypad, #timer-mode-badge, #timer-start-btn, #timer-reset-btn, #timer-custom-form')) return;
       if (btn.classList.contains('win80-close-btn')) {
         playUiClickSfx('close');
       } else {
@@ -169,8 +170,8 @@ function bindGlobalAndSettingsEvents() {
       return;
     }
 
-    // Never hijack typing if the user is inside an editable input/textarea/select
-    if (editableFocused) return;
+    // Never hijack typing if the user is inside an editable input/textarea/select or IME composition
+    if (e.isComposing || editableFocused) return;
     if (arePopupsOrSettingsOpen()) return;
 
     // If Calculator is the active window, route calculator keys to Calculator
@@ -207,6 +208,13 @@ function bindGlobalAndSettingsEvents() {
       return;
     }
 
+    // Do not steal Space when activating a focused button/link/checkbox/slider or on an empty search bar
+    if (e.key === ' ') {
+      const interactiveFocused =
+        activeEl && ['BUTTON', 'A', 'INPUT', 'SUMMARY'].includes(activeEl.tagName);
+      if (interactiveFocused || !searchInputEl.value) return;
+    }
+
     // Instinctive type-to-search: any printable character focuses the search bar & appends cleanly
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
@@ -235,6 +243,10 @@ function bindGlobalAndSettingsEvents() {
       renderQuicklinks();
       renderCalendar();
       renderStickyNotes();
+      renderTimerUI();
+      resetClockRenderCache();
+      syncAllWindowsToGrid();
+      updateClock();
       fetchWeather(false);
     }
   });
@@ -427,6 +439,7 @@ function bindGlobalAndSettingsEvents() {
     } else if (next && winId !== 'win-sticky') {
       const el = document.getElementById(winId);
       if (el) {
+        triggerWindowOpenAnimation(el);
         syncWindowHeightToGrid(el);
         bringWindowToFront(el);
       }
@@ -451,6 +464,11 @@ function bindGlobalAndSettingsEvents() {
       n.top = 384 + ((idx * 24) % 144);
       n.zIndex = 21 + idx;
     });
+    document.querySelectorAll('.workspace-window').forEach((el) => {
+      cancelWindowSettle(el, false);
+      delete el.dataset.originTop;
+      delete el.dataset.preLiftTop;
+    });
     const qlWinEl = document.getElementById('win-quicklinks');
     if (qlWinEl) {
       qlWinEl.style.height = '';
@@ -460,11 +478,6 @@ function bindGlobalAndSettingsEvents() {
     restoreWindowPositions(true);
     renderStickyNotes();
     syncAllWindowsToGrid();
-    const clockWin = document.getElementById('win-clock');
-    if (clockWin && !clockWin.classList.contains('is-shaded')) {
-      const clockH = parseInt(clockWin.style.height, 10) || 120;
-      if (clockH > 120) reflowColumnOnHeightChange(clockWin, 120, clockH, true);
-    }
     saveState();
     settingsPanel?.classList.add('hidden');
     settingsBtn?.classList.remove('is-open');
@@ -479,6 +492,7 @@ function bindGlobalAndSettingsEvents() {
     if (ta) ta.value = JSON.stringify(state, null, 2);
     if (msg) msg.classList.add('hidden');
     win?.classList.remove('hidden');
+    triggerWindowOpenAnimation(win);
     bringWindowToFront(win);
   });
 

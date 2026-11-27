@@ -38,6 +38,45 @@ export function setWindowMultiSelected(winEl, selected) {
   }
 }
 
+export function isWindowHidden(winEl) {
+  return !winEl || winEl.classList.contains('hidden') || Boolean(winEl.closest('.hidden'));
+}
+
+export function cancelWindowSettle(winEl, flushPending = true) {
+  if (!winEl) return;
+  if (winEl._settleTimer) {
+    clearTimeout(winEl._settleTimer);
+    winEl._settleTimer = null;
+  }
+  if (flushPending && winEl._pendingPos) {
+    winEl.style.transform = '';
+    winEl.style.left = `${winEl._pendingPos.left}px`;
+    winEl.style.top = `${winEl._pendingPos.top}px`;
+  }
+  winEl._pendingPos = null;
+  winEl.classList.remove('is-settling');
+}
+
+function scheduleSettleClear(winEl, durationMs = 180) {
+  if (!winEl) return;
+  if (winEl._settleTimer) {
+    clearTimeout(winEl._settleTimer);
+  }
+  winEl.classList.add('is-settling');
+  winEl._settleTimer = setTimeout(() => {
+    winEl.classList.remove('is-settling');
+    winEl._settleTimer = null;
+  }, durationMs);
+}
+
+export function triggerWindowOpenAnimation(winEl) {
+  if (!winEl) return;
+  winEl.classList.remove('is-opening');
+  void winEl.offsetWidth;
+  winEl.classList.add('is-opening');
+  winEl.addEventListener('animationend', () => winEl.classList.remove('is-opening'), { once: true });
+}
+
 export function getClockWindowSpec() {
   return CLOCK_FACE_GRID_SPECS[state.clockFace || 'digital'] || CLOCK_FACE_GRID_SPECS.digital;
 }
@@ -86,7 +125,8 @@ export function rescueOffscreenWindows(animate = false, persist = false) {
   let changed = false;
 
   document.querySelectorAll('.workspace-window').forEach((winEl) => {
-    if (winEl.classList.contains('hidden')) return;
+    if (isWindowHidden(winEl)) return;
+    cancelWindowSettle(winEl, true);
     const wWidth = winEl.offsetWidth || parseInt(winEl.style.width, 10) || 240;
     const wHeight = winEl.offsetHeight || parseInt(winEl.style.height, 10) || 120;
     const curLeft = parseInt(winEl.style.left, 10) || 24;
@@ -111,10 +151,7 @@ export function rescueOffscreenWindows(animate = false, persist = false) {
     }
 
     if (nextLeft !== curLeft || nextTop !== curTop) {
-      if (animate) {
-        winEl.classList.add('is-settling');
-        setTimeout(() => winEl.classList.remove('is-settling'), 180);
-      }
+      if (animate) scheduleSettleClear(winEl, 180);
       winEl.style.left = `${nextLeft}px`;
       winEl.style.top = `${nextTop}px`;
       if (persist) {
@@ -150,7 +187,8 @@ export function reflowColumnOnHeightChange(sourceWin, prevH, nextH, animate = fa
 
   const belowWindows = [];
   document.querySelectorAll('.workspace-window').forEach((winEl) => {
-    if (winEl === sourceWin || winEl.classList.contains('hidden')) return;
+    if (winEl === sourceWin || isWindowHidden(winEl)) return;
+    cancelWindowSettle(winEl, true);
     const wLeft = parseInt(winEl.style.left, 10) || 0;
     const wTop = parseInt(winEl.style.top, 10) || 0;
     const wWidth = winEl.offsetWidth || parseInt(winEl.style.width, 10) || 240;
@@ -225,17 +263,46 @@ export function reflowColumnOnHeightChange(sourceWin, prevH, nextH, animate = fa
     }
 
     if (finalTop !== item.wTop) {
-      if (animate) {
-        item.winEl.classList.add('is-settling');
-        setTimeout(() => item.winEl.classList.remove('is-settling'), 180);
-      }
+      if (animate) scheduleSettleClear(item.winEl, 180);
       item.winEl.style.top = `${finalTop}px`;
       item.wTop = finalTop;
-      persistWindowTop(item.winEl, item.wLeft, finalTop);
+      // Keep user's true saved home position intact in state.windowPositions!
+      // Temporary reflow displacement is remembered via originTop and re-resolved cleanly on load/resize.
     }
   });
+}
 
-  saveStateDebounced();
+export function resolveColumnOverlaps() {
+  if (document.hidden || document.visibilityState === 'hidden') return;
+  const visible = Array.from(document.querySelectorAll('.workspace-window')).filter(
+    (el) => !isWindowHidden(el)
+  );
+  visible.sort(
+    (a, b) => (parseInt(a.style.top, 10) || 0) - (parseInt(b.style.top, 10) || 0)
+  );
+
+  visible.forEach((srcWin) => {
+    const srcLeft = parseInt(srcWin.style.left, 10) || 0;
+    const srcTop = parseInt(srcWin.style.top, 10) || 0;
+    const srcWidth = srcWin.offsetWidth || parseInt(srcWin.style.width, 10) || 240;
+    const srcHeight = srcWin.offsetHeight || parseInt(srcWin.style.height, 10) || 120;
+
+    const hasActualOverlap = visible.some((other) => {
+      if (other === srcWin) return false;
+      const oLeft = parseInt(other.style.left, 10) || 0;
+      const oTop = parseInt(other.style.top, 10) || 0;
+      const oWidth = other.offsetWidth || parseInt(other.style.width, 10) || 240;
+      return (
+        getHorizontalOverlap(srcLeft, srcWidth, oLeft, oWidth) >= 24 &&
+        oTop > srcTop &&
+        oTop < srcTop + srcHeight
+      );
+    });
+
+    if (hasActualOverlap) {
+      reflowColumnOnHeightChange(srcWin, 0, srcHeight, false);
+    }
+  });
 }
 
 export function syncClockWindowSizeAndReflow(animate = false) {
@@ -251,8 +318,7 @@ export function syncClockWindowSizeAndReflow(animate = false) {
   const nextH = spec.height;
 
   if (animate && prevH !== nextH) {
-    clockWin.classList.add('is-settling');
-    setTimeout(() => clockWin.classList.remove('is-settling'), 180);
+    scheduleSettleClear(clockWin, 180);
   }
 
   clockWin.style.width = `${spec.width}px`;
@@ -263,13 +329,13 @@ export function syncClockWindowSizeAndReflow(animate = false) {
   }
 }
 
-export function syncWindowHeightToGrid(winEl, animateReflow = false) {
-  if (!winEl || winEl.classList.contains('hidden')) return;
+export function syncWindowHeightToGrid(winEl, animateReflow = false, skipReflow = false) {
+  if (isWindowHidden(winEl)) return;
   const prevH = parseInt(winEl.style.height, 10) || winEl.offsetHeight || 0;
 
   if (winEl.classList.contains('is-shaded')) {
     winEl.style.height = '24px';
-    if (prevH > 24) reflowColumnOnHeightChange(winEl, prevH, 24, animateReflow);
+    if (!skipReflow && prevH > 24) reflowColumnOnHeightChange(winEl, prevH, 24, animateReflow);
     return;
   }
 
@@ -277,7 +343,7 @@ export function syncWindowHeightToGrid(winEl, animateReflow = false) {
     const spec = getClockWindowSpec();
     winEl.style.width = `${spec.width}px`;
     winEl.style.height = `${spec.height}px`;
-    if (prevH && prevH !== spec.height) {
+    if (!skipReflow && prevH && prevH !== spec.height) {
       reflowColumnOnHeightChange(winEl, prevH, spec.height, animateReflow);
     }
     return;
@@ -296,7 +362,7 @@ export function syncWindowHeightToGrid(winEl, animateReflow = false) {
     const nextH = isFormOpen ? 216 : 192;
     winEl.style.width = '312px';
     winEl.style.height = `${nextH}px`;
-    if (prevH && prevH !== nextH) {
+    if (!skipReflow && prevH && prevH !== nextH) {
       reflowColumnOnHeightChange(winEl, prevH, nextH, animateReflow);
     }
     return;
@@ -323,7 +389,7 @@ export function syncWindowHeightToGrid(winEl, animateReflow = false) {
     winEl.style.width = `${targetW}px`;
     winEl.style.height = `${targetH}px`;
     winEl.style.setProperty('--ql-max-h', 'none');
-    if (prevH && prevH !== targetH) {
+    if (!skipReflow && prevH && prevH !== targetH) {
       reflowColumnOnHeightChange(winEl, prevH, targetH, animateReflow);
     }
     return;
@@ -366,7 +432,7 @@ export function syncWindowHeightToGrid(winEl, animateReflow = false) {
     }
   }
 
-  if (prevH && prevH !== snappedH) {
+  if (!skipReflow && prevH && prevH !== snappedH) {
     reflowColumnOnHeightChange(winEl, prevH, snappedH, animateReflow);
   }
 }
@@ -378,22 +444,35 @@ export function syncAllWindowsToGrid() {
   if (viewportW < 360 || rawWinH < 240) return;
 
   document.querySelectorAll('.workspace-window').forEach((winEl) => {
-    syncWindowHeightToGrid(winEl);
+    syncWindowHeightToGrid(winEl, false, true);
   });
+  resolveColumnOverlaps();
   rescueOffscreenWindows(false, false);
 }
 
 /* Re-applies the user's saved home positions after a viewport resize/unminimize,
-   then visually clamps only if the current viewport is still narrower/shorter. */
+   resolves tall-widget overlaps, then visually clamps only if current viewport is smaller. */
 export function restoreLayoutForCurrentViewport() {
   if (document.hidden || document.visibilityState === 'hidden') return;
   const viewportW = document.documentElement.clientWidth || window.innerWidth;
   const rawWinH = window.innerHeight || document.documentElement.clientHeight || 0;
   if (viewportW < 360 || rawWinH < 240) return;
 
+  document.querySelectorAll('.workspace-window').forEach((el) => {
+    cancelWindowSettle(el, false);
+    delete el.dataset.originTop;
+    delete el.dataset.preLiftTop;
+  });
+
   restoreWindowPositions(false);
+
+  const stickyWidgets = new Map();
+  document.querySelectorAll('.sticky-widget').forEach((el) => {
+    const sid = el.getAttribute('data-sticky-id');
+    if (sid) stickyWidgets.set(sid, el);
+  });
   (state.stickyNotes || []).forEach((note) => {
-    const widget = document.querySelector(`.sticky-widget[data-sticky-id="${note.id}"]`);
+    const widget = stickyWidgets.get(note.id);
     if (!widget) return;
     const rawLeft = Math.max(8, Number(note.left) || 24);
     const rawTop = Math.max(8, Number(note.top) || 384);
@@ -402,6 +481,7 @@ export function restoreLayoutForCurrentViewport() {
     widget.style.left = `${safeLeft}px`;
     widget.style.top = `${safeTop}px`;
   });
+
   syncAllWindowsToGrid();
 }
 
@@ -511,9 +591,15 @@ export function bringWindowToFront(winEl) {
     }
   } else if (!isPopup && winEl.id && state.windowPositions) {
     const prevPos = state.windowPositions[winEl.id] || {};
+    const savedLeft = Number.isFinite(Number(prevPos.left))
+      ? Number(prevPos.left)
+      : parseInt(winEl.style.left, 10) || 24;
+    const savedTop = Number.isFinite(Number(prevPos.top))
+      ? Number(prevPos.top)
+      : parseInt(winEl.style.top, 10) || 24;
     state.windowPositions[winEl.id] = {
-      left: parseInt(winEl.style.left, 10) || prevPos.left || 24,
-      top: parseInt(winEl.style.top, 10) || prevPos.top || 24,
+      left: savedLeft,
+      top: savedTop,
       zIndex: appliedZ
     };
     saveStateDebounced();
@@ -524,16 +610,14 @@ export function restoreWindowPositions(animate = false) {
   Object.entries(state.windowPositions || {}).forEach(([id, pos]) => {
     const el = document.getElementById(id);
     if (!el || !pos) return;
+    cancelWindowSettle(el, false);
     const rawLeft = Math.max(8, Number(pos.left) || 24);
     const rawTop = Math.max(8, Number(pos.top) || 24);
     const isPopup = el.id && el.id.startsWith('popup-');
     const safeLeft = state.snapToGrid && !isPopup ? Math.max(24, snapToGridVal(rawLeft)) : rawLeft;
     const safeTop = state.snapToGrid && !isPopup ? Math.max(24, snapToGridVal(rawTop)) : rawTop;
 
-    if (animate) {
-      el.classList.add('is-settling');
-      setTimeout(() => el.classList.remove('is-settling'), 260);
-    }
+    if (animate) scheduleSettleClear(el, 260);
     el.style.left = `${safeLeft}px`;
     el.style.top = `${safeTop}px`;
     el.style.transform = '';
@@ -559,7 +643,6 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
   let isWorkspaceWin = false;
   let ghostVisible = false;
   let rafId = null;
-  let settleTimer = null;
   let rawLeft = 0;
   let rawTop = 0;
   let pendingLeft = 0;
@@ -672,15 +755,20 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
         const finalT = item.startTop + settleDy;
 
         if (needsGlide) {
+          cancelWindowSettle(item.el, false);
+          item.el._pendingPos = { left: finalL, top: finalT };
           item.el.classList.add('is-settling');
           item.el.style.transform = `translate3d(${settleDx}px, ${settleDy}px, 0)`;
-          setTimeout(() => {
+          item.el._settleTimer = setTimeout(() => {
             item.el.classList.remove('is-settling');
             item.el.style.transform = '';
             item.el.style.left = `${finalL}px`;
             item.el.style.top = `${finalT}px`;
+            item.el._pendingPos = null;
+            item.el._settleTimer = null;
           }, 185);
         } else {
+          cancelWindowSettle(item.el, false);
           item.el.style.transform = '';
           item.el.style.left = `${finalL}px`;
           item.el.style.top = `${finalT}px`;
@@ -695,16 +783,20 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
     targetWin.classList.remove('is-dragging');
 
     if (needsGlide) {
+      cancelWindowSettle(targetWin, false);
+      targetWin._pendingPos = { left: pendingLeft, top: pendingTop };
       targetWin.classList.add('is-settling');
       targetWin.style.transform = `translate3d(${settleDx}px, ${settleDy}px, 0)`;
-      settleTimer = setTimeout(() => {
+      targetWin._settleTimer = setTimeout(() => {
         targetWin.classList.remove('is-settling');
         targetWin.style.transform = '';
         targetWin.style.left = `${pendingLeft}px`;
         targetWin.style.top = `${pendingTop}px`;
-        settleTimer = null;
+        targetWin._pendingPos = null;
+        targetWin._settleTimer = null;
       }, 185);
     } else {
+      cancelWindowSettle(targetWin, false);
       targetWin.style.transform = '';
       targetWin.style.left = `${pendingLeft}px`;
       targetWin.style.top = `${pendingTop}px`;
@@ -744,16 +836,14 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
       ) {
         setWindowMultiSelected(activeWindowEl, true);
       }
-      setWindowMultiSelected(targetWin, !multiSelectedWindows.has(targetWin));
+      const nextSelected = !multiSelectedWindows.has(targetWin);
+      setWindowMultiSelected(targetWin, nextSelected);
+      if (!nextSelected) return;
     } else if (!multiSelectedWindows.has(targetWin)) {
       clearMultiSelection();
     }
 
-    if (settleTimer) {
-      clearTimeout(settleTimer);
-      settleTimer = null;
-    }
-    targetWin.classList.remove('is-settling');
+    cancelWindowSettle(targetWin, true);
 
     dragging = true;
     moved = false;
@@ -766,12 +856,13 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
     const winWidth = targetWin.offsetWidth;
     const winHeight = targetWin.offsetHeight;
     delete targetWin.dataset.originTop;
+    delete targetWin.dataset.preLiftTop;
 
     const metrics = getContainerMetrics();
     cachedBounds = getWindowClampBounds(targetWin, metrics);
 
     const activeMultiList = Array.from(multiSelectedWindows).filter(
-      (el) => el && el.isConnected && !el.classList.contains('hidden')
+      (el) => el && el.isConnected && !isWindowHidden(el)
     );
 
     if (isWorkspaceWin && activeMultiList.length > 1 && multiSelectedWindows.has(targetWin)) {
@@ -781,9 +872,10 @@ export function attachDragBehavior(targetWin, handle, onSavePosition) {
       let maxDy = Infinity;
 
       groupDragItems = activeMultiList.map((el) => {
-        el.classList.remove('is-settling');
+        cancelWindowSettle(el, true);
         el.classList.add('is-dragging');
         delete el.dataset.originTop;
+        delete el.dataset.preLiftTop;
         const sL = parseInt(el.style.left, 10) || el.offsetLeft || 0;
         const sT = parseInt(el.style.top, 10) || el.offsetTop || 0;
         const b = getWindowClampBounds(el, metrics);
@@ -859,35 +951,7 @@ export function initDesktopMarquee() {
   let marqueeOriginX = 0;
   let marqueeOriginY = 0;
 
-  desktopCanvasEl.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    if (e.target !== desktopCanvasEl) return;
-
-    if (document.activeElement && document.activeElement !== document.body) {
-      document.activeElement.blur();
-    }
-
-    if (!e.shiftKey) {
-      clearMultiSelection();
-    }
-
-    const rect = desktopCanvasEl.getBoundingClientRect();
-    isMarqueeSelecting = true;
-    marqueeMoved = false;
-    marqueeStartClientX = e.clientX;
-    marqueeStartClientY = e.clientY;
-    marqueeOriginX = e.clientX - rect.left + desktopCanvasEl.scrollLeft;
-    marqueeOriginY = e.clientY - rect.top + desktopCanvasEl.scrollTop;
-
-    if (marqueeBoxEl) {
-      marqueeBoxEl.style.left = `${marqueeOriginX}px`;
-      marqueeBoxEl.style.top = `${marqueeOriginY}px`;
-      marqueeBoxEl.style.width = '0px';
-      marqueeBoxEl.style.height = '0px';
-    }
-  });
-
-  window.addEventListener('pointermove', (e) => {
+  const onMarqueeMove = (e) => {
     if (!isMarqueeSelecting) return;
     const dist = Math.hypot(e.clientX - marqueeStartClientX, e.clientY - marqueeStartClientY);
     if (!marqueeMoved && dist < 4) return;
@@ -914,7 +978,7 @@ export function initDesktopMarquee() {
     const mBottom = top + height;
 
     document.querySelectorAll('.workspace-window').forEach((winEl) => {
-      if (winEl.classList.contains('hidden')) return;
+      if (isWindowHidden(winEl)) return;
       const wLeft = parseInt(winEl.style.left, 10) || winEl.offsetLeft || 0;
       const wTop = parseInt(winEl.style.top, 10) || winEl.offsetTop || 0;
       const wRight = wLeft + (winEl.offsetWidth || 240);
@@ -923,11 +987,14 @@ export function initDesktopMarquee() {
       const intersects = wLeft < mRight && wRight > left && wTop < mBottom && wBottom > top;
       setWindowMultiSelected(winEl, intersects);
     });
-  }, { passive: true });
+  };
 
   const finishMarqueeSelect = () => {
     if (!isMarqueeSelecting) return;
     isMarqueeSelecting = false;
+    window.removeEventListener('pointermove', onMarqueeMove);
+    window.removeEventListener('pointerup', finishMarqueeSelect);
+    window.removeEventListener('pointercancel', finishMarqueeSelect);
     if (marqueeBoxEl) marqueeBoxEl.classList.add('hidden');
     if (!marqueeMoved) {
       clearMultiSelection();
@@ -935,6 +1002,35 @@ export function initDesktopMarquee() {
     }
   };
 
-  window.addEventListener('pointerup', finishMarqueeSelect);
-  window.addEventListener('pointercancel', finishMarqueeSelect);
+  desktopCanvasEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target !== desktopCanvasEl) return;
+
+    if (document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
+
+    if (!e.shiftKey) {
+      clearMultiSelection();
+    }
+
+    const rect = desktopCanvasEl.getBoundingClientRect();
+    isMarqueeSelecting = true;
+    marqueeMoved = false;
+    marqueeStartClientX = e.clientX;
+    marqueeStartClientY = e.clientY;
+    marqueeOriginX = e.clientX - rect.left + desktopCanvasEl.scrollLeft;
+    marqueeOriginY = e.clientY - rect.top + desktopCanvasEl.scrollTop;
+
+    if (marqueeBoxEl) {
+      marqueeBoxEl.style.left = `${marqueeOriginX}px`;
+      marqueeBoxEl.style.top = `${marqueeOriginY}px`;
+      marqueeBoxEl.style.width = '0px';
+      marqueeBoxEl.style.height = '0px';
+    }
+
+    window.addEventListener('pointermove', onMarqueeMove, { passive: true });
+    window.addEventListener('pointerup', finishMarqueeSelect);
+    window.addEventListener('pointercancel', finishMarqueeSelect);
+  });
 }

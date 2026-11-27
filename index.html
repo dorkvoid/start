@@ -28,8 +28,9 @@
               else if (base === 'mono-bw') eff = 'mono-bw-dark';
             }
             if (eff && eff !== 'classic') root.setAttribute('data-theme', eff);
+            var validFonts = ['dos-vga', 'pixelify', 'pixel-sans', 'pixel-sans-bold', 'share-tech', 'silkscreen'];
             var f = s.fontStyle === 'courier-bios' ? 'pixelify' : (s.fontStyle || 'dos-vga');
-            root.setAttribute('data-font', f);
+            root.setAttribute('data-font', validFonts.indexOf(f) !== -1 ? f : 'dos-vga');
             if (s.gridSize) root.style.setProperty('--grid-size', Number(s.gridSize) + 'px');
           }
         }

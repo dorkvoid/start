@@ -33,9 +33,15 @@ export function escapeHtml(str) {
 }
 
 export function normalizeUrl(raw) {
-  const trimmed = (raw || '').trim();
+  const trimmed = String(raw || '').trim();
   if (!trimmed) return '';
-  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)) return trimmed;
+  // Reject executable or non-navigable schemes cleanly
+  const compactScheme = trimmed.replace(/[\u0000-\u001F\s]+/g, '').toLowerCase();
+  if (/^(?:javascript|vbscript|data):/.test(compactScheme)) return '';
+  if (/^(?:https?|mailto|about):/i.test(trimmed)) return trimmed;
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)) {
+    return /^(?:https?|moz-extension|chrome):\/\//i.test(trimmed) ? trimmed : '';
+  }
   return `https://${trimmed}`;
 }
 

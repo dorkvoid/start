@@ -270,7 +270,7 @@ function getCachedCelestialState(now, lat, lon) {
 const CLOCK_THEME_PALETTES = {
   classic: {
     surface: '#fbf9f3', muted: '#ddd6c5', border: '#121c22', ink: '#121c22',
-    primary: '#121c22', secondary: '#485b66', accent: '#16608a', dither: '#c9c0ae',
+    primary: '#121c22', secondary: '#485b66', accent: '#16608a', accentText: '#ffffff', dither: '#c9c0ae',
     dialFace: '#fbf9f3', plaqueBg: '#fbf9f3', plaqueText: '#121c22',
     sunFill: '#ffe46b', sunRay: '#e09119', moonLit: '#fbf9f3', moonShadow: '#234454',
     skyDayTop: '#6cb8e0', skyDayBot: '#d7f0fc',
@@ -286,7 +286,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'classic-dark': {
     surface: '#1a3742', muted: '#0d1f26', border: '#5a8fa3', ink: '#040c10',
-    primary: '#e8f4f8', secondary: '#8db8c9', accent: '#3ca2d6', dither: '#284c5c',
+    primary: '#e8f4f8', secondary: '#8db8c9', accent: '#3ca2d6', accentText: '#ffffff', dither: '#284c5c',
     dialFace: '#132a33', plaqueBg: '#16313c', plaqueText: '#eef7fa',
     sunFill: '#ffe066', sunRay: '#f59e0b', moonLit: '#eef7fa', moonShadow: '#152f3b',
     skyDayTop: '#1b5c78', skyDayBot: '#3688a8',
@@ -302,7 +302,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'warm-putty': {
     surface: '#faf6ee', muted: '#dfd5c3', border: '#261d18', ink: '#261d18',
-    primary: '#211914', secondary: '#63554c', accent: '#a8422d', dither: '#cfc2af',
+    primary: '#211914', secondary: '#63554c', accent: '#a8422d', accentText: '#ffffff', dither: '#cfc2af',
     dialFace: '#faf6ee', plaqueBg: '#faf6ee', plaqueText: '#211914',
     sunFill: '#f6e47e', sunRay: '#cc6d29', moonLit: '#faf6ee', moonShadow: '#4a3a30',
     skyDayTop: '#deceb6', skyDayBot: '#faf6ee',
@@ -318,7 +318,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'warm-putty-dark': {
     surface: '#342923', muted: '#1b1411', border: '#8c7668', ink: '#0d0806',
-    primary: '#f2eadc', secondary: '#bfa99b', accent: '#de664d', dither: '#4d3d34',
+    primary: '#f2eadc', secondary: '#bfa99b', accent: '#de664d', accentText: '#ffffff', dither: '#4d3d34',
     dialFace: '#29201b', plaqueBg: '#2e241f', plaqueText: '#f2eadc',
     sunFill: '#f6e47e', sunRay: '#e07b39', moonLit: '#f2eadc', moonShadow: '#2e241f',
     skyDayTop: '#4d372c', skyDayBot: '#785747',
@@ -334,7 +334,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'ega-dark': {
     surface: '#1e2a42', muted: '#101726', border: '#5f7aa6', ink: '#060a12',
-    primary: '#eaf1fa', secondary: '#92a9cc', accent: '#5aa8eb', dither: '#324669',
+    primary: '#eaf1fa', secondary: '#92a9cc', accent: '#5aa8eb', accentText: '#ffffff', dither: '#324669',
     dialFace: '#161f32', plaqueBg: '#101726', plaqueText: '#eaf1fa',
     sunFill: '#f2d05c', sunRay: '#eb9834', moonLit: '#eaf1fa', moonShadow: '#152036',
     skyDayTop: '#264a7a', skyDayBot: '#3a6ba6',
@@ -350,7 +350,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'borland-blue': {
     surface: '#143782', muted: '#081d4a', border: '#5fa8f5', ink: '#030b1f',
-    primary: '#f3f8ff', secondary: '#94bff0', accent: '#ffd954', dither: '#2454ad',
+    primary: '#f3f8ff', secondary: '#94bff0', accent: '#ffd954', accentText: '#061638', dither: '#2454ad',
     dialFace: '#0d2966', plaqueBg: '#07173b', plaqueText: '#ffd954',
     sunFill: '#ffd954', sunRay: '#f59e0b', moonLit: '#f3f8ff', moonShadow: '#0c2459',
     skyDayTop: '#1b52a6', skyDayBot: '#2b70d6',
@@ -366,7 +366,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'dos-classic': {
     surface: '#102418', muted: '#060f09', border: '#2a9c57', ink: '#020704',
-    primary: '#57fa99', secondary: '#31bf6b', accent: '#57fa99', dither: '#1c422b',
+    primary: '#57fa99', secondary: '#31bf6b', accent: '#57fa99', accentText: '#040b06', dither: '#1c422b',
     dialFace: '#0a160e', plaqueBg: '#050d08', plaqueText: '#57fa99',
     sunFill: '#57fa99', sunRay: '#2eb865', moonLit: '#57fa99', moonShadow: '#0b1c12',
     skyDayTop: '#153622', skyDayBot: '#1f4d31',
@@ -382,7 +382,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'amber-crt': {
     surface: '#26190b', muted: '#120b04', border: '#ad721a', ink: '#080502',
-    primary: '#ffc14d', secondary: '#c4882b', accent: '#ffc14d', dither: '#473014',
+    primary: '#ffc14d', secondary: '#c4882b', accent: '#ffc14d', accentText: '#120b03', dither: '#473014',
     dialFace: '#1a1107', plaqueBg: '#100a04', plaqueText: '#ffc14d',
     sunFill: '#ffc14d', sunRay: '#e09119', moonLit: '#ffc14d', moonShadow: '#24170a',
     skyDayTop: '#38240e', skyDayBot: '#523415',
@@ -398,7 +398,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'mono-bw': {
     surface: '#efece4', muted: '#d3d0c7', border: '#28292c', ink: '#232428',
-    primary: '#232428', secondary: '#595a60', accent: '#3f4147', dither: '#c2bfb7',
+    primary: '#232428', secondary: '#595a60', accent: '#3f4147', accentText: '#efece4', dither: '#c2bfb7',
     dialFace: '#efece4', plaqueBg: '#efece4', plaqueText: '#232428',
     sunFill: '#efece4', sunRay: '#4a4b50', moonLit: '#efece4', moonShadow: '#4a4b50',
     skyDayTop: '#c2bfb7', skyDayBot: '#e5e2da',
@@ -414,7 +414,7 @@ const CLOCK_THEME_PALETTES = {
   },
   'mono-bw-dark': {
     surface: '#272a2f', muted: '#17191c', border: '#6f747e', ink: '#0c0d0f',
-    primary: '#e2e0d8', secondary: '#9ca0aa', accent: '#bcc0c9', dither: '#383c45',
+    primary: '#e2e0d8', secondary: '#9ca0aa', accent: '#bcc0c9', accentText: '#151618', dither: '#383c45',
     dialFace: '#1e2024', plaqueBg: '#272a2f', plaqueText: '#e2e0d8',
     sunFill: '#e2e0d8', sunRay: '#9ca0aa', moonLit: '#e2e0d8', moonShadow: '#272a2f',
     skyDayTop: '#2e3138', skyDayBot: '#464a54',
@@ -728,8 +728,8 @@ function renderMacAnalogCanvas(ctx, now, pal) {
   const dayStr = String(now.getDate());
   const yrStr = String(now.getFullYear());
 
-  // Header weekday label (in plaque text / high contrast on accent)
-  drawBitmapText(ctx, dowStr.slice(0, 9), px + pw / 2, calY + 9, pal.dialFace === '#0c1810' || pal.dialFace === '#1c1309' ? ink : '#ffffff', null, 1, true);
+  // Header weekday label (guaranteed high contrast against accent on all 10 palettes)
+  drawBitmapText(ctx, dowStr.slice(0, 9), px + pw / 2, calY + 9, pal.accentText || '#ffffff', null, 1, true);
   // Big Month + Day + Year inside calendar card
   drawBitmapText(ctx, monStr, px + 26, calY + 37, pal.secondary, null, 2, true);
   drawBitmapText4x6(ctx, dayStr, px + 70, calY + 36, pal.primary, 2, true);
@@ -1597,6 +1597,11 @@ function updateFlipCard(cardEl, newText, allowAnimate) {
   const initialized = cardEl.dataset.initialized === '1';
   const prevText = cardEl.getAttribute('data-val') || newText;
 
+  if (cardEl._flipCommitTimer) {
+    clearTimeout(cardEl._flipCommitTimer);
+    cardEl._flipCommitTimer = null;
+  }
+
   if (!initialized || !allowAnimate) {
     cardEl.dataset.initialized = '1';
     cardEl.setAttribute('data-val', newText);
@@ -1611,10 +1616,6 @@ function updateFlipCard(cardEl, newText, allowAnimate) {
   if (prevText === newText) return;
 
   cardEl.setAttribute('data-val', newText);
-  if (cardEl._flipCommitTimer) {
-    clearTimeout(cardEl._flipCommitTimer);
-    cardEl._flipCommitTimer = null;
-  }
 
   // Real mechanical split-flap sequence:
   // Static Top = NEW (revealed as upper leaf folds away)

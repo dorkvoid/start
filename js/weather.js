@@ -8,6 +8,26 @@ import { syncWindowHeightToGrid } from './windows.js';
 import { updateClock } from './clock.js';
 
 let weatherViewMode = 0; // 0 = Current, 1 = Tomorrow Forecast, 2 = Feels Like & Humidity
+let weatherReqSeq = 0;
+let cityReqSeq = 0;
+
+function convertCachedWeatherUnit(cache, targetUnit) {
+  if (!cache || typeof cache.currentTemp !== 'number' || cache.unit === targetUnit) return null;
+  const toC = targetUnit === 'celsius';
+  const convT = (v) => (typeof v === 'number' ? Math.round(toC ? ((v - 32) * 5) / 9 : (v * 9) / 5 + 32) : v);
+  const convW = (v) => (typeof v === 'number' ? Math.round(toC ? v * 1.60934 : v * 0.621371) : v);
+  return {
+    ...cache,
+    currentTemp: convT(cache.currentTemp),
+    feelsLike: convT(cache.feelsLike),
+    hi: convT(cache.hi),
+    lo: convT(cache.lo),
+    tmrwHi: convT(cache.tmrwHi),
+    tmrwLo: convT(cache.tmrwLo),
+    wind: convW(cache.wind),
+    unit: targetUnit
+  };
+}
 
 /* Crisp 14x14 1-Bit Pixel Weather SVG Sprites (shape-rendering="crispEdges") */
 function getPixelWeatherIconSvg(code) {
@@ -129,20 +149,32 @@ export async function fetchWeather(forceRefresh = false) {
     if (!forceRefresh && Date.now() - (cache.ts || 0) < CACHE_TTL_MS) {
       return;
     }
+  } else if (cache && cache.lat === w.lat && cache.lon === w.lon && typeof cache.currentTemp === 'number') {
+    // Instantly show unit-converted cached reading while fresh data loads
+    const converted = convertCachedWeatherUnit(cache, w.unit);
+    if (converted) {
+      renderWeatherData(converted.currentTemp, converted.code, converted.wind, converted.hi, converted.lo, w.unit, converted);
+    }
   }
+
+  const reqId = ++weatherReqSeq;
+  const reqLat = w.lat;
+  const reqLon = w.lon;
+  const reqUnit = w.unit;
 
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
-      w.lat
+      reqLat
     )}&longitude=${encodeURIComponent(
-      w.lon
+      reqLon
     )}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=${
-      w.unit === 'celsius' ? 'celsius' : 'fahrenheit'
-    }&wind_speed_unit=${w.unit === 'celsius' ? 'kmh' : 'mph'}&timezone=auto`;
+      reqUnit === 'celsius' ? 'celsius' : 'fahrenheit'
+    }&wind_speed_unit=${reqUnit === 'celsius' ? 'kmh' : 'mph'}&timezone=auto`;
 
     const res = await fetch(url);
     if (!res.ok) throw new Error('Weather fetch failed');
     const data = await res.json();
+    if (reqId !== weatherReqSeq) return;
 
     const currentTemp = Math.round(data.current?.temperature_2m ?? 0);
     const feelsLike = Math.round(data.current?.apparent_temperature ?? currentTemp);
@@ -157,7 +189,7 @@ export async function fetchWeather(forceRefresh = false) {
     const precipProb = Math.round(data.daily?.precipitation_probability_max?.[0] ?? 0);
 
     const extra = { feelsLike, humidity, tmrwHi, tmrwLo, tmrwCode, precipProb };
-    renderWeatherData(currentTemp, code, wind, hi, lo, w.unit, extra);
+    renderWeatherData(currentTemp, code, wind, hi, lo, reqUnit, extra);
     state.weather.cache = {
       currentTemp,
       feelsLike,
@@ -170,15 +202,16 @@ export async function fetchWeather(forceRefresh = false) {
       tmrwLo,
       tmrwCode,
       precipProb,
-      unit: w.unit,
-      lat: w.lat,
-      lon: w.lon,
+      unit: reqUnit,
+      lat: reqLat,
+      lon: reqLon,
       ts: Date.now()
     };
     saveStateDebounced();
     updateClock();
   } catch {
-    if (!w.cache && descEl) descEl.textContent = 'OFFLINE';
+    if (reqId !== weatherReqSeq) return;
+    if (!state.weather?.cache && descEl) descEl.textContent = 'OFFLINE';
   }
 }
 
@@ -187,13 +220,16 @@ export async function updateWeatherCity(cityQuery) {
   if (!clean) return;
   const descEl = document.getElementById('weather-desc');
   if (descEl) descEl.textContent = 'SEARCHING...';
+  const reqId = ++cityReqSeq;
 
   try {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
       clean
     )}&count=1&language=en&format=json`;
     const res = await fetch(url);
+    if (!res.ok) throw new Error('Geocoding fetch failed');
     const data = await res.json();
+    if (reqId !== cityReqSeq) return;
     const hit = data.results && data.results[0];
     if (!hit) {
       if (descEl) descEl.textContent = 'CITY NOT FOUND';
@@ -210,6 +246,7 @@ export async function updateWeatherCity(cityQuery) {
     saveState();
     fetchWeather(true);
   } catch {
+    if (reqId !== cityReqSeq) return;
     if (descEl) descEl.textContent = 'OFFLINE';
   }
 }
@@ -227,15 +264,21 @@ export function bindWeatherEvents() {
   });
 
   document.getElementById('weather-unit-select')?.addEventListener('change', (e) => {
-    state.weather.unit = e.target.value;
-    state.weather.cache = null;
+    const nextUnit = e.target.value;
+    state.weather.unit = nextUnit;
+    if (state.weather.cache) {
+      state.weather.cache = convertCachedWeatherUnit(state.weather.cache, nextUnit);
+    }
     saveState();
     fetchWeather(true);
   });
 
   document.getElementById('weather-temp')?.addEventListener('click', () => {
-    state.weather.unit = state.weather.unit === 'celsius' ? 'fahrenheit' : 'celsius';
-    state.weather.cache = null;
+    const nextUnit = state.weather.unit === 'celsius' ? 'fahrenheit' : 'celsius';
+    state.weather.unit = nextUnit;
+    if (state.weather.cache) {
+      state.weather.cache = convertCachedWeatherUnit(state.weather.cache, nextUnit);
+    }
     const sel = document.getElementById('weather-unit-select');
     if (sel) sel.value = state.weather.unit;
     saveState();

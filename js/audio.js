@@ -376,7 +376,6 @@ function flashRadioError() {
 
 function initYouTubePlayers() {
   if (!window.YT || !window.YT.Player) return;
-  ytApiReady = true;
   ytApiLoading = false;
 
   const initialId = extractYouTubeId(pendingAmbientVideoId || state.ytAmbientId) || '-3hvY-f9iHM';
@@ -421,6 +420,14 @@ function initYouTubePlayers() {
         },
         onStateChange: (e) => {
           if (e.data === window.YT.PlayerState.PLAYING) {
+            if (!state.radioPlaying) {
+              try {
+                e.target.pauseVideo();
+              } catch {}
+              ytAmbientPlaying = false;
+              updateYouTubeAmbientButtonUI();
+              return;
+            }
             ytAmbientPlaying = true;
             try {
               e.target.unMute();
@@ -449,7 +456,10 @@ function initYouTubePlayers() {
         }
       }
     });
-  } catch {}
+    ytApiReady = true;
+  } catch {
+    ytApiReady = false;
+  }
 }
 
 export function setRadioVolume(newVol) {

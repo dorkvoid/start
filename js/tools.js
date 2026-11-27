@@ -47,8 +47,8 @@ export function handleCalcInput(val) {
     }
   } else if (val === '=') {
     try {
-      const cleaned = calcExpr.replace(/[+\-*/.]+$/, '');
-      if (cleaned && /^[0-9+\-*/().\s]+$/.test(cleaned)) {
+      const cleaned = calcExpr.replace(/[+\-*/.]+$/, '').replace(/\b0+(\d)/g, '$1');
+      if (cleaned && /^[0-9+\-*/().\seE]+$/.test(cleaned)) {
         const out = Function('"use strict"; return (' + cleaned + ')')();
         calcExpr = Number.isFinite(out) ? String(Math.round(out * 1e8) / 1e8) : 'ERR';
       } else {
@@ -83,7 +83,13 @@ export function handleCalcInput(val) {
       calcExpr = val;
       calcJustEvaluated = false;
     } else {
-      calcExpr += val;
+      // Prevent octal-like leading zeros after operators (e.g. 5+03 -> 5+3)
+      const lastSeg = calcExpr.split(/[+\-*/]/).pop() || '';
+      if (lastSeg === '0') {
+        calcExpr = calcExpr.slice(0, -1) + val;
+      } else {
+        calcExpr += val;
+      }
     }
   }
 
@@ -259,8 +265,13 @@ function resetTimerState() {
   stopTimerInterval();
   const well = document.querySelector('#win-timer .timer-lcd-well');
   if (well) well.classList.remove('is-done');
-  if (timerMode === 'countdown') timerRemainingSec = timerTotalSec;
-  else stopwatchSec = 0;
+  if (timerMode === 'countdown') {
+    timerRemainingSec = timerTotalSec;
+    const customInput = document.getElementById('timer-custom-input');
+    if (customInput) customInput.value = formatTimerClock(timerTotalSec);
+  } else {
+    stopwatchSec = 0;
+  }
   renderTimerUI();
 }
 
@@ -351,14 +362,17 @@ function createStickyWidgetElement(note, animateIn) {
     if (widget.classList.contains('is-closing')) return;
     widget.classList.add('is-closing');
 
+    // Update state immediately so rapid clicks during close animation stay consistent
+    state.stickyNotes = state.stickyNotes.filter((n) => n.id !== note.id);
+    const becameEmpty = state.stickyNotes.length === 0;
+    if (becameEmpty) state.visibleWindows['win-sticky'] = false;
+    saveState();
+
     setTimeout(() => {
-      state.stickyNotes = state.stickyNotes.filter((n) => n.id !== note.id);
       widget.remove();
-      if (state.stickyNotes.length === 0) {
-        state.visibleWindows['win-sticky'] = false;
+      if (becameEmpty && state.stickyNotes.length === 0) {
         applyPreferencesToDOM();
       }
-      saveState();
     }, 130);
   });
 
@@ -384,16 +398,21 @@ export function renderStickyNotes(focusId, animateNewId) {
   state.stickyNotes = normalizeStickyNotes(state.stickyNotes);
 
   const validIds = new Set(state.stickyNotes.map((n) => n.id));
+  const existingWidgets = new Map();
   container.querySelectorAll('.sticky-widget').forEach((el) => {
     const id = el.getAttribute('data-sticky-id');
-    if (!validIds.has(id) && !el.classList.contains('is-closing')) el.remove();
+    if (!validIds.has(id) && !el.classList.contains('is-closing')) {
+      el.remove();
+    } else if (id && !el.classList.contains('is-closing')) {
+      existingWidgets.set(id, el);
+    }
   });
 
   let widgetToFocus = null;
   let textareaToFocus = null;
 
   state.stickyNotes.forEach((note) => {
-    let widget = container.querySelector(`.sticky-widget[data-sticky-id="${note.id}"]`);
+    let widget = existingWidgets.get(note.id);
     if (!widget) {
       widget = createStickyWidgetElement(note, animateNewId === note.id);
       container.appendChild(widget);
@@ -465,7 +484,11 @@ export function bindToolsEvents() {
     e.preventDefault();
     playUiClickSfx('click');
     const parsedSec = parseCustomTimeInput(timerCustomInput.value);
-    if (!parsedSec || parsedSec <= 0) return;
+    if (!parsedSec || parsedSec <= 0) {
+      timerCustomInput.style.borderColor = 'var(--danger-bg)';
+      setTimeout(() => { timerCustomInput.style.borderColor = ''; }, 700);
+      return;
+    }
     timerMode = 'countdown';
     timerRunning = false;
     stopTimerInterval();

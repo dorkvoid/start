@@ -42,6 +42,7 @@ function onScreensaverResize() {
 }
 
 export function startScreensaver() {
+  if (screensaverActive) return;
   const overlay = document.getElementById('screensaver-overlay');
   const canvas = document.getElementById('screensaver-canvas');
   if (!overlay || !canvas) return;
@@ -53,9 +54,14 @@ export function startScreensaver() {
   window.addEventListener('resize', onScreensaverResize);
 
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
   const stepFrame = () => {
     if (!screensaverActive) return;
+    if (document.hidden) {
+      screensaverRaf = requestAnimationFrame(stepFrame);
+      return;
+    }
     const w = ssWidth;
     const h = ssHeight;
 

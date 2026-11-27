@@ -312,7 +312,10 @@ export function tryEvaluateMathOrUnit(expr) {
     if (/^christmas$/i.test(targetStr)) targetStr = `Dec 25, ${now.getFullYear()}`;
     if (/^new\s*year(?:s)?$/i.test(targetStr)) targetStr = `Jan 1, ${now.getFullYear() + 1}`;
     if (/^halloween$/i.test(targetStr)) targetStr = `Oct 31, ${now.getFullYear()}`;
-    const parsedDate = new Date(targetStr);
+    const isoDateMatch = targetStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const parsedDate = isoDateMatch
+      ? new Date(Number(isoDateMatch[1]), Number(isoDateMatch[2]) - 1, Number(isoDateMatch[3]))
+      : new Date(targetStr);
     if (!isNaN(parsedDate.getTime())) {
       if (parsedDate < todayMidnight && !/\d{4}/.test(targetStr)) {
         parsedDate.setFullYear(now.getFullYear() + 1);
@@ -404,9 +407,20 @@ export function tryEvaluateMathOrUnit(expr) {
     if (from === 'ml' && (to === 'cup' || to === 'cups')) return `${round2(val / 236.588)} cups`;
   }
 
-  if (!/^[0-9+\-*/().\s%^]+$/.test(trimmed) || !/[+\-*/%^]/.test(trimmed)) return null;
+  if (
+    trimmed.length > 80 ||
+    !/^[0-9+\-*/().\s%^]+$/.test(trimmed) ||
+    !/[+\-*/%^]/.test(trimmed) ||
+    /^-?\d+(?:\.\d+)?$/.test(trimmed) ||
+    /^\d{4}-\d{1,2}-\d{1,2}$/.test(trimmed) ||
+    /^\d{3}-\d{4}$/.test(trimmed) ||
+    /^\d{3}-\d{3}-\d{4}$/.test(trimmed) ||
+    (trimmed.match(/\^/g) || []).length > 2
+  ) {
+    return null;
+  }
   try {
-    const jsExpr = trimmed.replace(/\^/g, '**');
+    const jsExpr = trimmed.replace(/\^/g, '**').replace(/\b0+(\d)/g, '$1');
     const res = Function('"use strict"; return (' + jsExpr + ')')();
     if (typeof res === 'number' && Number.isFinite(res)) {
       return String(Math.round(res * 1e8) / 1e8);
@@ -457,14 +471,26 @@ function buildSmartOmnibarCommands(rawQuery) {
     const evText = calMatch[2].trim();
     const dObj = new Date();
     if (whenStr === 'tomorrow') dObj.setDate(dObj.getDate() + 1);
-    const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(whenStr) ? whenStr : formatDateKey(dObj);
-    cmds.push({
-      label: `Calendar (${whenStr.toUpperCase()}): "${evText}"`,
-      sublabel: dateKey,
-      icon: '◰',
-      value: rawQuery,
-      runCommand: () => hooks.addCalendarEvent && hooks.addCalendarEvent(dateKey, evText)
-    });
+    let dateKey = formatDateKey(dObj);
+    let validDate = true;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(whenStr)) {
+      const [yy, mm, dd] = whenStr.split('-').map(Number);
+      const checkDate = new Date(yy, mm - 1, dd);
+      validDate =
+        checkDate.getFullYear() === yy &&
+        checkDate.getMonth() === mm - 1 &&
+        checkDate.getDate() === dd;
+      dateKey = whenStr;
+    }
+    if (validDate) {
+      cmds.push({
+        label: `Calendar (${whenStr.toUpperCase()}): "${evText}"`,
+        sublabel: dateKey,
+        icon: '◰',
+        value: rawQuery,
+        runCommand: () => hooks.addCalendarEvent && hooks.addCalendarEvent(dateKey, evText)
+      });
+    }
   }
 
   // 4. Quick Add Link
@@ -678,7 +704,7 @@ async function fetchPredictions(query) {
 
     const pushUnique = (text) => {
       const clean = String(text || '').trim();
-      if (!clean) return;
+      if (!clean || /^=\s*-?\d/.test(clean)) return;
       const lower = clean.toLowerCase();
       if (seen.has(lower) || dismissedHistorySet.has(lower)) return;
       seen.add(lower);
@@ -759,16 +785,18 @@ function buildLocalImmediateSuggestions(rawQuery) {
     });
   }
 
-  // 2. Direct URL / Domain detection
-  if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+\.[a-zA-Z]{2,}(\/.*)?$/.test(q) && !q.includes(' ')) {
+  // 2. Direct URL / Domain detection (matches both apex domains like github.com & subdomains)
+  if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}(:\d+)?(\/.*)?$/.test(q) && !q.includes(' ')) {
     const directUrl = normalizeUrl(q);
-    items.push({
-      label: q,
-      sublabel: 'Open site',
-      icon: '↗',
-      url: directUrl,
-      value: q
-    });
+    if (directUrl) {
+      items.push({
+        label: q,
+        sublabel: 'Open site',
+        icon: '↗',
+        url: directUrl,
+        value: q
+      });
+    }
   }
 
   // 3. Direct Subreddit shortcut
@@ -849,6 +877,7 @@ function buildLocalImmediateSuggestions(rawQuery) {
       sublabel: host || item.url,
       icon: '↗',
       url: item.url,
+      quicklinkId: item.id,
       value: item.title
     });
     seenValues.add(item.title.toLowerCase());
@@ -865,7 +894,12 @@ function mergeLocalAndRemoteSuggestions(immediateList, remoteList, q) {
   const remoteItems = remoteList
     .filter((r) => {
       const lowerText = String(r.text || '').trim().toLowerCase();
-      return lowerText && !existingLower.has(lowerText) && !dismissedHistorySet.has(lowerText);
+      return (
+        lowerText &&
+        !/^=\s*-?\d/.test(lowerText) &&
+        !existingLower.has(lowerText) &&
+        !dismissedHistorySet.has(lowerText)
+      );
     })
     .map((r) => {
       const lowerText = String(r.text || '').trim().toLowerCase();
@@ -1108,6 +1142,14 @@ function executeSuggestionItem(item, forceNewTab = false) {
       searchInput.dispatchEvent(new Event('input'));
     }
   } else if (item.url) {
+    if (item.quicklinkId && Array.isArray(state.quicklinks)) {
+      const ql = state.quicklinks.find((q) => q.id === item.quicklinkId);
+      if (ql) {
+        ql.clicks = (Number(ql.clicks) || 0) + 1;
+        ql.lastUsed = Date.now();
+        saveState();
+      }
+    }
     navigateTo(item.url, forceNewTab);
   } else {
     runSearch(item.value, forceNewTab);

@@ -25,7 +25,9 @@ import {
   getContainerMetrics,
   getVisibleCanvasHeight,
   reflowColumnOnHeightChange,
-  restoreWindowPositions
+  restoreWindowPositions,
+  cancelWindowSettle,
+  triggerWindowOpenAnimation
 } from './windows.js';
 import { playUiClickSfx } from './audio.js';
 import { MAC_ICONS } from './icons.js';
@@ -182,6 +184,7 @@ export function openLinkEditor(editId, defaultGroup) {
   }
 
   win.classList.remove('hidden');
+  triggerWindowOpenAnimation(win);
   bringWindowToFront(win);
   setTimeout(() => nameInput.focus(), 20);
 }
@@ -536,7 +539,11 @@ export function renderQuicklinks() {
         const duplicate = state.groups.some(
           (g) => g.toLowerCase() === nextName.toLowerCase() && g.toLowerCase() !== groupName.toLowerCase()
         );
-        if (duplicate) return;
+        if (duplicate) {
+          renameInput.style.borderColor = 'var(--danger-bg)';
+          setTimeout(() => { renameInput.style.borderColor = ''; }, 700);
+          return;
+        }
 
         const wasFirstGroup = state.groups[0] && state.groups[0].toLowerCase() === groupName.toLowerCase();
         state.groups = state.groups.map((g) => (g.toLowerCase() === groupName.toLowerCase() ? nextName : g));
@@ -816,6 +823,59 @@ function extractQuicklinksFromAnyJSON(parsed) {
 }
 
 /* Self-Contained Standalone HTML Exporter (Inlines modular CSS & JS + baked user data!) */
+function prepareCleanDocumentClone(docClone) {
+  docClone.removeAttribute('data-booting');
+
+  // Hide open popups, dropdowns, overlays & transient helpers
+  [
+    '#settings-dropdown-panel',
+    '#popup-link-editor',
+    '#popup-backup',
+    '#search-suggestions',
+    '#screensaver-overlay',
+    '#grid-snap-ghost',
+    '#desktop-marquee-box',
+    '#cal-hover-tooltip',
+    '#weather-inline-form',
+    '#new-group-form',
+    '#search-clear-btn'
+  ].forEach((sel) => {
+    const el = docClone.querySelector(sel);
+    if (el) el.classList.add('hidden');
+  });
+
+  docClone.querySelector('#settings-dropdown-btn')?.classList.remove('is-open');
+  docClone.querySelectorAll('.is-dragging, .is-settling, .is-multi-selected, .is-opening').forEach((el) => {
+    el.classList.remove('is-dragging', 'is-settling', 'is-multi-selected', 'is-opening');
+    el.style.transform = '';
+  });
+
+  // Clear dynamically-rendered containers so init() rebuilds live interactive widgets with listeners
+  [
+    '#stickies-container',
+    '#quicklinks-grid',
+    '#cal-days-grid',
+    '#cal-day-markers-list',
+    '#cal-highlight-swatches',
+    '#search-suggestions'
+  ].forEach((sel) => {
+    const el = docClone.querySelector(sel);
+    if (el) el.replaceChildren();
+  });
+
+  const searchInp = docClone.querySelector('#search-input');
+  if (searchInp) searchInp.setAttribute('value', '');
+
+  // Reset YouTube mount & strip dynamically injected JSONP/YouTube API scripts
+  const ytHost = docClone.querySelector('#yt-audio-engine-host');
+  if (ytHost) ytHost.innerHTML = '<div id="yt-ambient-stream-player"></div>';
+  docClone.querySelectorAll('head script[src*="youtube.com"], head script[src*="suggestqueries"], head script[src*="duckduckgo.com"]').forEach((s) => s.remove());
+
+  // Safely bake state JSON with '<' escaped so "</script>" inside notes/history can never break HTML
+  const bakedEl = docClone.querySelector('#win87-baked-state');
+  if (bakedEl) bakedEl.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
+}
+
 export async function downloadBakedStandaloneHtml() {
   saveState();
   const cssFiles = ['styles/themes.css', 'styles/desktop.css', 'styles/widgets.css'];
@@ -840,47 +900,56 @@ export async function downloadBakedStandaloneHtml() {
       .replace(/^import[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
       .replace(/^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)/gm, '');
 
+  const triggerDownload = (htmlText) => {
+    const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'startpage-baked.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   try {
     const [cssParts, jsParts] = await Promise.all([
-      Promise.all(cssFiles.map((f) => fetch(f).then((r) => (r.ok ? r.text() : '')))),
-      Promise.all(jsFiles.map((f) => fetch(f).then((r) => (r.ok ? r.text() : ''))))
+      Promise.all(
+        cssFiles.map((f) =>
+          fetch(f).then((r) => {
+            if (!r.ok) throw new Error('Missing asset: ' + f);
+            return r.text();
+          })
+        )
+      ),
+      Promise.all(
+        jsFiles.map((f) =>
+          fetch(f).then((r) => {
+            if (!r.ok) throw new Error('Missing asset: ' + f);
+            return r.text();
+          })
+        )
+      )
     ]);
 
     const docClone = document.documentElement.cloneNode(true);
     docClone.querySelectorAll('link[rel="stylesheet"]').forEach((el) => el.remove());
     docClone.querySelectorAll('script[type="module"]').forEach((el) => el.remove());
+    prepareCleanDocumentClone(docClone);
 
     const styleEl = document.createElement('style');
-    styleEl.textContent = cssParts.join('\n\n');
+    styleEl.textContent = cssParts.join('\n\n').replace(/<\/style/gi, '<\\/style');
     docClone.querySelector('head').appendChild(styleEl);
 
-    const bakedEl = docClone.querySelector('#win87-baked-state');
-    if (bakedEl) bakedEl.textContent = JSON.stringify(state);
-
     const bundleEl = document.createElement('script');
-    bundleEl.textContent = `(function(){\n'use strict';\n${jsParts.map(stripModuleSyntax).join('\n\n')}\n})();`;
+    const bundledJs = `(function(){\n'use strict';\n${jsParts.map(stripModuleSyntax).join('\n\n')}\n})();`;
+    bundleEl.textContent = bundledJs.replace(/<\/script/gi, '<\\/script');
     docClone.querySelector('body').appendChild(bundleEl);
 
-    const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
-    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'startpage-baked.html';
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerDownload('<!DOCTYPE html>\n' + docClone.outerHTML);
   } catch {
     // Fallback if already running as an inlined standalone file
-    const bakedEl = document.getElementById('win87-baked-state');
-    if (bakedEl) bakedEl.textContent = JSON.stringify(state);
-    const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'startpage-baked.html';
-    a.click();
-    URL.revokeObjectURL(url);
+    const docClone = document.documentElement.cloneNode(true);
+    prepareCleanDocumentClone(docClone);
+    triggerDownload('<!DOCTYPE html>\n' + docClone.outerHTML);
   }
 }
 
@@ -943,11 +1012,14 @@ export function bindQuicklinksEvents() {
     let nextW = 624;
     let nextH = 240;
 
+    let activePointerId = null;
+
     qlResizeGrip.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       e.stopPropagation();
       resizing = true;
-      qlWin.classList.remove('is-settling');
+      activePointerId = e.pointerId;
+      cancelWindowSettle(qlWin, true);
       qlWin.classList.add('is-dragging');
       bringWindowToFront(qlWin);
 
@@ -1014,6 +1086,10 @@ export function bindQuicklinksEvents() {
     const endResize = () => {
       if (!resizing) return;
       resizing = false;
+      if (activePointerId !== null) {
+        try { qlResizeGrip.releasePointerCapture(activePointerId); } catch {}
+        activePointerId = null;
+      }
       qlWin.classList.remove('is-dragging');
       if (resizeRaf) {
         cancelAnimationFrame(resizeRaf);
@@ -1027,7 +1103,10 @@ export function bindQuicklinksEvents() {
       qlWin.classList.add('is-settling');
       qlWin.style.width = `${nextW}px`;
       qlWin.style.height = `${nextH}px`;
-      setTimeout(() => qlWin.classList.remove('is-settling'), 180);
+      qlWin._settleTimer = setTimeout(() => {
+        qlWin.classList.remove('is-settling');
+        qlWin._settleTimer = null;
+      }, 180);
 
       if (nextH !== startH) {
         reflowColumnOnHeightChange(qlWin, startH, nextH, true);
@@ -1042,15 +1121,13 @@ export function bindQuicklinksEvents() {
 
     qlResizeGrip.addEventListener('dblclick', (e) => {
       e.stopPropagation();
-      const prevH = qlWin.offsetHeight || 240;
+      cancelWindowSettle(qlWin, true);
       if (state.quicklinksSize) {
         delete state.quicklinksSize.height;
         state.quicklinksSize.maxHeight = 456;
       }
       qlWin.style.setProperty('--ql-max-h', '456px');
       syncWindowHeightToGrid(qlWin, true);
-      const newH = qlWin.offsetHeight || 240;
-      if (newH !== prevH) reflowColumnOnHeightChange(qlWin, prevH, newH, true);
       saveState();
     });
   }
@@ -1080,18 +1157,28 @@ export function bindQuicklinksEvents() {
   newGroupForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = newGroupInput ? newGroupInput.value.trim() : '';
-    if (name && !state.groups.some((g) => g.toLowerCase() === name.toLowerCase())) {
-      const wasUngrouped = state.groups.length === 0;
-      state.groups.push(name);
-      if (wasUngrouped) {
-        state.quicklinks.forEach((item) => {
-          if (!item.category) item.category = name;
-        });
+    if (!name) {
+      newGroupForm.classList.add('hidden');
+      syncWindowHeightToGrid(document.getElementById('win-quicklinks'), true);
+      return;
+    }
+    if (state.groups.some((g) => g.toLowerCase() === name.toLowerCase())) {
+      if (newGroupInput) {
+        newGroupInput.style.borderColor = 'var(--danger-bg)';
+        setTimeout(() => { newGroupInput.style.borderColor = ''; }, 700);
       }
-      saveState();
-      renderQuicklinks();
+      return;
+    }
+    const wasUngrouped = state.groups.length === 0;
+    state.groups.push(name);
+    if (wasUngrouped) {
+      state.quicklinks.forEach((item) => {
+        if (!item.category) item.category = name;
+      });
     }
     newGroupForm.classList.add('hidden');
+    saveState();
+    renderQuicklinks();
   });
 
   document.getElementById('toggle-edit-mode-btn')?.addEventListener('click', () => {
@@ -1116,7 +1203,11 @@ export function bindQuicklinksEvents() {
     e.preventDefault();
     const editId = document.getElementById('link-edit-id').value;
     const url = normalizeUrl(linkUrlInput.value);
-    if (!url) return;
+    if (!url) {
+      linkUrlInput.style.borderColor = 'var(--danger-bg)';
+      setTimeout(() => { linkUrlInput.style.borderColor = ''; }, 700);
+      return;
+    }
 
     const title = linkTitleInput.value.trim() || deriveDomainTitle(url) || url;
     const category =

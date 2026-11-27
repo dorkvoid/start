@@ -585,17 +585,17 @@
 
 .quicklinks-tile-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
 
 .quicklinks-tile-grid.is-edit {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 8px;
 }
 
 .quicklinks-tile-grid.is-compact {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 6px;
 }
 
@@ -1030,10 +1030,24 @@
   outline-offset: -2px;
 }
 
+.cal-cell.has-event-only::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 4px;
+  height: 4px;
+  background-color: var(--accent);
+}
+
+.cal-cell.is-today.has-event-only::after {
+  background-color: var(--accent-text);
+}
+
 .cal-cell.is-today.is-selected,
 .cal-cell.is-today.is-in-range {
   background-color: var(--accent);
-  outline: 2px dashed #ffffff;
+  outline: 2px dashed var(--accent-text);
 }
 
 .cal-tray-wrap {

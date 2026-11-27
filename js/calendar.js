@@ -28,6 +28,7 @@ function getHighlightForDate(dateKey) {
     state.calendarHighlights = {};
   }
   const hlKey = state.calendarHighlights[dateKey];
+  if (hlKey === 'none') return null;
   if (hlKey && CAL_HIGHLIGHT_COLORS[hlKey]) return hlKey;
   const markers = getMarkersForDate(dateKey);
   if (markers.length > 0) {
@@ -47,8 +48,9 @@ function getActiveSelectedDateKeys() {
 function buildDateRangeKeys(keyA, keyB) {
   const [y1, m1, d1] = keyA.split('-').map(Number);
   const [y2, m2, d2] = keyB.split('-').map(Number);
-  const t1 = new Date(y1, m1 - 1, d1).getTime();
-  const t2 = new Date(y2, m2 - 1, d2).getTime();
+  // Use local noon to stay 100% immune to DST 23h/25h midnight shifts
+  const t1 = new Date(y1, m1 - 1, d1, 12, 0, 0).getTime();
+  const t2 = new Date(y2, m2 - 1, d2, 12, 0, 0).getTime();
   const startT = Math.min(t1, t2);
   const endT = Math.max(t1, t2);
   const keys = [];
@@ -66,7 +68,13 @@ function setHighlightColorOnSelectedDates(colorKey) {
   }
   const targets = getActiveSelectedDateKeys();
   if (!colorKey || colorKey === 'none') {
-    targets.forEach((dk) => delete state.calendarHighlights[dk]);
+    targets.forEach((dk) => {
+      if (getMarkersForDate(dk).length > 0) {
+        state.calendarHighlights[dk] = 'none';
+      } else {
+        delete state.calendarHighlights[dk];
+      }
+    });
   } else if (CAL_HIGHLIGHT_COLORS[colorKey]) {
     activeCalHighlightColor = colorKey;
     targets.forEach((dk) => {
@@ -133,7 +141,7 @@ export function addCustomMarkerToSelectedDate(rawText) {
       customText: true
     });
     state.calendarMarkers[dk] = list;
-    if (!state.calendarHighlights[dk]) {
+    if (!state.calendarHighlights[dk] || state.calendarHighlights[dk] === 'none') {
       state.calendarHighlights[dk] = activeCalHighlightColor || 'yellow';
     }
   });
@@ -189,8 +197,12 @@ function updateMarkerOnDate(dateKey, markerId, newText) {
 function removeMarkerFromDate(dateKey, markerId) {
   if (editingCalMarkerId === markerId) editingCalMarkerId = null;
   const list = getMarkersForDate(dateKey).filter((m) => m.id !== markerId);
-  if (list.length > 0) state.calendarMarkers[dateKey] = list;
-  else delete state.calendarMarkers[dateKey];
+  if (list.length > 0) {
+    state.calendarMarkers[dateKey] = list;
+  } else {
+    delete state.calendarMarkers[dateKey];
+    if (state.calendarHighlights) delete state.calendarHighlights[dateKey];
+  }
   saveState();
   renderCalendar();
 }
@@ -424,25 +436,27 @@ export function renderCalendar() {
     const isInRange = selectedSet.has(dateKey);
     const dayMarkers = getMarkersForDate(dateKey);
     const hlKey = getHighlightForDate(dateKey);
-    const hasMarkerOrHighlight = dayMarkers.length > 0 || !!hlKey;
+    const hasHighlight = Boolean(hlKey);
+    const hasUnlitEvent = dayMarkers.length > 0 && !hasHighlight;
 
     const cell = document.createElement('button');
     cell.type = 'button';
     cell.setAttribute('data-date-key', dateKey);
     cell.className =
       'cal-cell' +
-      (hasMarkerOrHighlight ? ' has-marker' : '') +
-      (isToday && !hasMarkerOrHighlight ? ' is-today' : '') +
+      (hasHighlight ? ' has-marker' : '') +
+      (hasUnlitEvent ? ' has-event-only' : '') +
+      (isToday && !hasHighlight ? ' is-today' : '') +
       (isPrimarySelected ? ' is-selected' : '') +
       (isInRange && !isPrimarySelected ? ' is-in-range' : '');
 
-    if (hasMarkerOrHighlight) {
+    if (hasHighlight) {
       const preset = CAL_HIGHLIGHT_COLORS[hlKey] || CAL_HIGHLIGHT_COLORS.yellow;
       cell.style.setProperty('--cal-hl-bg', preset.bg);
       cell.style.setProperty('--cal-hl-dither', preset.dither);
     }
 
-    if (hasMarkerOrHighlight && isToday) {
+    if (hasHighlight && isToday) {
       cell.style.boxShadow = 'inset 0 0 0 2px var(--accent)';
     }
 
@@ -480,6 +494,7 @@ export function renderCalendar() {
 
       calDragAnchorKey = dateKey;
       isDraggingCalRange = true;
+      startCalRangeDragListeners();
 
       // Cleanly collapse range to clicked day (double-click on a multi-range can use the header tray toggle!)
       const isDifferentDay = selectedCalDateKey !== dateKey || selectedCalDates.length > 1;
@@ -535,28 +550,36 @@ export function renderCalendar() {
   renderCalendarSelectedDayTray();
 }
 
-export function bindCalendarEvents() {
-  document.addEventListener(
-    'pointermove',
-    (e) => {
-      if (!isDraggingCalRange || !calDragAnchorKey) return;
-      const targetEl = document.elementFromPoint(e.clientX, e.clientY);
-      const cell = targetEl && targetEl.closest ? targetEl.closest('.cal-cell[data-date-key]') : null;
-      if (!cell) return;
-      const dateKey = cell.getAttribute('data-date-key');
-      if (!dateKey || dateKey === selectedCalDateKey) return;
-      hideCalHoverTooltip();
-      selectedCalDateKey = dateKey;
-      selectedCalDates = buildDateRangeKeys(calDragAnchorKey, dateKey);
-      syncCalendarSelectionClasses();
-      renderCalendarSelectedDayTray();
-    },
-    { passive: true }
-  );
+function onCalRangePointerMove(e) {
+  if (!isDraggingCalRange || !calDragAnchorKey) return;
+  const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = targetEl && targetEl.closest ? targetEl.closest('.cal-cell[data-date-key]') : null;
+  if (!cell) return;
+  const dateKey = cell.getAttribute('data-date-key');
+  if (!dateKey || dateKey === selectedCalDateKey) return;
+  hideCalHoverTooltip();
+  selectedCalDateKey = dateKey;
+  selectedCalDates = buildDateRangeKeys(calDragAnchorKey, dateKey);
+  syncCalendarSelectionClasses();
+  renderCalendarSelectedDayTray();
+}
 
-  document.addEventListener('pointerup', () => {
-    if (isDraggingCalRange) isDraggingCalRange = false;
-  });
+function stopCalRangeDragListeners() {
+  isDraggingCalRange = false;
+  document.removeEventListener('pointermove', onCalRangePointerMove);
+  document.removeEventListener('pointerup', stopCalRangeDragListeners);
+  document.removeEventListener('pointercancel', stopCalRangeDragListeners);
+}
+
+function startCalRangeDragListeners() {
+  document.addEventListener('pointermove', onCalRangePointerMove, { passive: true });
+  document.addEventListener('pointerup', stopCalRangeDragListeners);
+  document.addEventListener('pointercancel', stopCalRangeDragListeners);
+}
+
+export function bindCalendarEvents() {
+  document.getElementById('win-calendar')?.addEventListener('pointerdown', hideCalHoverTooltip, { passive: true });
+  window.addEventListener('scroll', hideCalHoverTooltip, { passive: true, capture: true });
 
   document.getElementById('cal-prev-btn')?.addEventListener('click', () => {
     calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);

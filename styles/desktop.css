@@ -52,7 +52,8 @@ html[data-booting="1"] .sticky-widget {
   --icon-fill: var(--title-active-bg);
 }
 
-.win80-btn-primary .mac-px-icon {
+.win80-btn-primary .mac-px-icon,
+.win80-bar-btn.is-active .mac-px-icon {
   --icon-fill: var(--accent);
 }
 
@@ -60,10 +61,17 @@ html[data-booting="1"] .sticky-widget {
   --icon-fill: var(--sticky-header);
 }
 
+.mac-menubar-item:hover .mac-px-icon,
+.mac-menubar-item.is-open .mac-px-icon,
 .mac-menubar-tray-btn:hover .mac-px-icon,
 .mac-menubar-tray-btn:active .mac-px-icon,
 .mac-menubar-tray-btn.win80-btn-primary .mac-px-icon {
   --icon-fill: var(--text-primary);
+}
+
+.suggestion-row:hover .mac-px-icon,
+.suggestion-row.is-highlighted .mac-px-icon {
+  --icon-fill: var(--accent-soft);
 }
 
 .titlebar-title-group {
@@ -481,7 +489,10 @@ a {
   display: flex;
   flex-direction: column;
   contain: layout style;
-  animation: winPopIn 150ms steps(3, end);
+}
+
+.win80-window.is-opening {
+  animation: winPopIn 140ms steps(3, end);
 }
 
 /* 50% Pixel Checkerboard Drop Shadow on Windows, Stickies, Dropdowns & Tooltip */
