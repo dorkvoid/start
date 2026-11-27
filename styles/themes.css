@@ -1,8 +1,9 @@
 /* ==========================================================================
-   BITMAP FONTS, THEME TOKENS (7 THEMES + 3 DIMMED MODES) & FONT SCALING
+   BITMAP FONTS, REWORKED COLOR SCHEMES (7 THEMES + 3 DIMMED MODES) & SCALING
+   Cohesive, finely graded 1980s/90s workstation palettes with crisp contrast
    ========================================================================== */
 
-/* Authentic 1980s/90s Bitmap & Pixel Fonts (Verified jsDelivr Endpoints) */
+/* Verified Bitmap & Pixel Fonts */
 @font-face {
   font-family: 'Perfect_DOS_VGA';
   src:
@@ -65,50 +66,50 @@
 }
 
 /* ==========================================================================
-   THEME 1: TEAL (Default Light)
+   THEME 1: TEAL (Refined Executive Teal & Warm Archival Alabaster)
    ========================================================================== */
 :root {
-  --bg-desktop: #1f6373;
-  --bg-pattern: rgba(7, 26, 34, 0.28);
-  --win-bg: #f3efe6;
-  --win-surface: #fffdf9;
-  --win-muted: #e4ddd0;
-  --win-border: #141a21;
-  --btn-shadow: #141a21;
-  --win-shadow: rgba(8, 24, 32, 0.48);
-  --title-active-bg: #114b6e;
-  --title-active-text: #fffdf9;
-  --title-inactive-bg: #697d87;
-  --title-inactive-text: #f3efe6;
-  --text-primary: #141a21;
-  --text-secondary: #4a5963;
-  --accent: #155e8a;
-  --accent-hover: #0e486b;
+  --bg-desktop: #1b656e;
+  --bg-pattern: rgba(5, 24, 30, 0.30);
+  --win-bg: #eee9dc;
+  --win-surface: #fbf9f3;
+  --win-muted: #ddd6c5;
+  --win-border: #121c22;
+  --btn-shadow: #121c22;
+  --win-shadow: rgba(6, 20, 26, 0.48);
+  --title-active-bg: #134461;
+  --title-active-text: #fbf9f3;
+  --title-inactive-bg: #71838c;
+  --title-inactive-text: #f3f0e7;
+  --text-primary: #121c22;
+  --text-secondary: #485b66;
+  --accent: #16608a;
+  --accent-hover: #0e4a6e;
   --accent-text: #ffffff;
-  --accent-soft: #d2e7f2;
-  --btn-hover-bg: #e6dfd2;
-  --danger-bg: #c62828;
-  --danger-hover: #df3232;
-  --danger-text: #b71c1c;
+  --accent-soft: #cde4f0;
+  --btn-hover-bg: #e3dccb;
+  --danger-bg: #be2b2b;
+  --danger-hover: #d93838;
+  --danger-text: #a82020;
   --font-main: 'Perfect_DOS_VGA', 'Pixelify_Sans', 'Pixel_MS_Sans', monospace;
 
-  /* Theme-adaptive yellow sticky palette */
-  --sticky-bg: #f9ec82;
-  --sticky-header: #edd955;
-  --sticky-rule: #bfa624;
-  --sticky-border: #141a21;
-  --sticky-text: #141a21;
-  --sticky-placeholder: #6b5d14;
-  --sticky-btn-bg: #fdf5a9;
-  --sticky-btn-hover: #edd955;
+  /* Archival Buttercup Sticky */
+  --sticky-bg: #f8e97d;
+  --sticky-header: #e8d351;
+  --sticky-rule: #b89e20;
+  --sticky-border: #121c22;
+  --sticky-text: #141a1e;
+  --sticky-placeholder: #6b5c14;
+  --sticky-btn-bg: #fcf3a4;
+  --sticky-btn-hover: #e8d351;
 
-  /* Retro Pixel Checkerboard Dither & Crisp Grid Tokens */
-  --shadow-pixel: #0a1820;
-  --dither-solid: #cfc6b6;
-  --dither-primary-solid: #0c3b59;
-  --grid-main: rgba(7, 26, 34, 0.36);
+  /* 1-Bit Checkerboard Dither & Grid Tokens */
+  --shadow-pixel: #08151c;
+  --dither-solid: #c9c0ae;
+  --dither-primary-solid: #0b3a57;
+  --grid-main: rgba(5, 24, 30, 0.38);
   --snap-ghost-border: #fde047;
-  --snap-ghost-halo: #0a1820;
+  --snap-ghost-halo: #08151c;
 
   /* Stepped retro frame curves */
   --ease-out-smooth: steps(3, end);
@@ -117,393 +118,393 @@
 }
 
 /* ==========================================================================
-   THEME 1 (DIMMED): TEAL DARK
+   THEME 1 (DIMMED): DEEP OCEAN TEAL DARK
    ========================================================================== */
 [data-theme="classic-dark"] {
-  --bg-desktop: #0f2933;
-  --bg-pattern: rgba(138, 198, 219, 0.14);
-  --win-bg: #152730;
-  --win-surface: #1c333e;
-  --win-muted: #102028;
-  --win-border: #4f7d8f;
-  --btn-shadow: #07131a;
-  --win-shadow: rgba(3, 10, 14, 0.78);
-  --title-active-bg: #17567a;
-  --title-active-text: #f2f8fa;
-  --title-inactive-bg: #223b47;
-  --title-inactive-text: #9ab8c4;
-  --text-primary: #e8f2f5;
-  --text-secondary: #8ab0bf;
-  --accent: #2278a8;
-  --accent-hover: #2d8ec4;
+  --bg-desktop: #0c222a;
+  --bg-pattern: rgba(132, 202, 224, 0.13);
+  --win-bg: #132a33;
+  --win-surface: #1a3742;
+  --win-muted: #0d1f26;
+  --win-border: #5a8fa3;
+  --btn-shadow: #050f14;
+  --win-shadow: rgba(2, 9, 13, 0.80);
+  --title-active-bg: #195c80;
+  --title-active-text: #eef7fa;
+  --title-inactive-bg: #213c47;
+  --title-inactive-text: #9bc0cf;
+  --text-primary: #e8f4f8;
+  --text-secondary: #8db8c9;
+  --accent: #2c8bbd;
+  --accent-hover: #3ca2d6;
   --accent-text: #ffffff;
-  --accent-soft: #1b4257;
-  --btn-hover-bg: #24404d;
-  --danger-bg: #b82e2e;
-  --danger-hover: #d13838;
-  --danger-text: #ff7b7b;
+  --accent-soft: #1b485e;
+  --btn-hover-bg: #234552;
+  --danger-bg: #b83232;
+  --danger-hover: #d43f3f;
+  --danger-text: #ff8585;
 
-  --sticky-bg: #dfc256;
-  --sticky-header: #ccb03f;
-  --sticky-rule: #967c19;
-  --sticky-border: #4f7d8f;
-  --sticky-text: #111622;
+  --sticky-bg: #dec358;
+  --sticky-header: #c9ad3e;
+  --sticky-rule: #8f7718;
+  --sticky-border: #5a8fa3;
+  --sticky-text: #111920;
   --sticky-placeholder: #54450d;
-  --sticky-btn-bg: #ead172;
-  --sticky-btn-hover: #ccb03f;
+  --sticky-btn-bg: #ebd273;
+  --sticky-btn-hover: #c9ad3e;
 
-  --shadow-pixel: #050e14;
-  --dither-solid: #2b4c5c;
-  --dither-primary-solid: #56b4e9;
-  --grid-main: rgba(138, 198, 219, 0.22);
+  --shadow-pixel: #040c10;
+  --dither-solid: #284c5c;
+  --dither-primary-solid: #66c2f0;
+  --grid-main: rgba(132, 202, 224, 0.20);
   --snap-ghost-border: #fde047;
-  --snap-ghost-halo: #07131a;
+  --snap-ghost-halo: #050f14;
 }
 
 /* ==========================================================================
-   THEME 2: MIDNIGHT (Native Dark)
+   THEME 2: MIDNIGHT (Refined SGI / EGA Indigo & Ice-Cyan Dark)
    ========================================================================== */
 [data-theme="ega-dark"] {
-  --bg-desktop: #121723;
-  --bg-pattern: rgba(148, 169, 201, 0.14);
-  --win-bg: #192030;
-  --win-surface: #202a40;
-  --win-muted: #131a29;
-  --win-border: #556a8f;
-  --btn-shadow: #090d16;
-  --win-shadow: rgba(4, 7, 14, 0.8);
-  --title-active-bg: #2d669e;
-  --title-active-text: #f5f8fc;
-  --title-inactive-bg: #28334a;
-  --title-inactive-text: #94a6c4;
-  --text-primary: #e8eef7;
-  --text-secondary: #8ea2c2;
-  --accent: #3882c2;
-  --accent-hover: #4e97d6;
+  --bg-desktop: #0e1421;
+  --bg-pattern: rgba(145, 174, 217, 0.13);
+  --win-bg: #161f32;
+  --win-surface: #1e2a42;
+  --win-muted: #101726;
+  --win-border: #5f7aa6;
+  --btn-shadow: #070b14;
+  --win-shadow: rgba(3, 6, 12, 0.82);
+  --title-active-bg: #29629c;
+  --title-active-text: #f3f7fc;
+  --title-inactive-bg: #26344f;
+  --title-inactive-text: #9bb0d1;
+  --text-primary: #eaf1fa;
+  --text-secondary: #92a9cc;
+  --accent: #4292d6;
+  --accent-hover: #5aa8eb;
   --accent-text: #ffffff;
-  --accent-soft: #243857;
-  --btn-hover-bg: #293652;
-  --danger-bg: #b83232;
-  --danger-hover: #cf3c3c;
-  --danger-text: #ff7e7e;
+  --accent-soft: #223b5e;
+  --btn-hover-bg: #273757;
+  --danger-bg: #ba3434;
+  --danger-hover: #d44242;
+  --danger-text: #ff8585;
 
-  --sticky-bg: #dfc256;
-  --sticky-header: #ccb03f;
-  --sticky-rule: #967c19;
-  --sticky-border: #556a8f;
-  --sticky-text: #111622;
+  --sticky-bg: #e0c55c;
+  --sticky-header: #ccb043;
+  --sticky-rule: #91791a;
+  --sticky-border: #5f7aa6;
+  --sticky-text: #101624;
   --sticky-placeholder: #54450d;
-  --sticky-btn-bg: #ead172;
-  --sticky-btn-hover: #ccb03f;
+  --sticky-btn-bg: #edd477;
+  --sticky-btn-hover: #ccb043;
 
-  --shadow-pixel: #04060b;
-  --dither-solid: #354668;
-  --dither-primary-solid: #7cc5f5;
-  --grid-main: rgba(148, 169, 201, 0.24);
-  --snap-ghost-border: #7cc5f5;
+  --shadow-pixel: #04070d;
+  --dither-solid: #324669;
+  --dither-primary-solid: #85ccf7;
+  --grid-main: rgba(145, 174, 217, 0.22);
+  --snap-ghost-border: #85ccf7;
   --snap-ghost-halo: #060910;
 }
 
 /* ==========================================================================
-   THEME 3: PHOSPHOR GREEN (Native Dark)
+   THEME 3: PHOSPHOR GREEN (Authentic P39 Terminal Emerald CRT)
    ========================================================================== */
 [data-theme="dos-classic"] {
-  --bg-desktop: #060c08;
-  --bg-pattern: rgba(51, 217, 112, 0.14);
-  --win-bg: #0b150f;
-  --win-surface: #112117;
-  --win-muted: #070e0a;
-  --win-border: #208c4c;
+  --bg-desktop: #050b07;
+  --bg-pattern: rgba(74, 232, 134, 0.13);
+  --win-bg: #0a160e;
+  --win-surface: #102418;
+  --win-muted: #060f09;
+  --win-border: #2a9c57;
   --btn-shadow: #020503;
-  --win-shadow: rgba(0, 0, 0, 0.85);
-  --title-active-bg: #1fa656;
-  --title-active-text: #050c07;
-  --title-inactive-bg: #13281c;
-  --title-inactive-text: #62cf8d;
-  --text-primary: #52ff97;
-  --text-secondary: #2eb865;
-  --accent: #28c969;
-  --accent-hover: #4ae087;
-  --accent-text: #050b07;
-  --accent-soft: #143220;
-  --btn-hover-bg: #182f21;
-  --danger-bg: #b32d2d;
-  --danger-hover: #cc3737;
-  --danger-text: #ff7a7a;
+  --win-shadow: rgba(0, 0, 0, 0.88);
+  --title-active-bg: #26b861;
+  --title-active-text: #040b06;
+  --title-inactive-bg: #132b1c;
+  --title-inactive-text: #65d691;
+  --text-primary: #57fa99;
+  --text-secondary: #31bf6b;
+  --accent: #2cd170;
+  --accent-hover: #54eb92;
+  --accent-text: #040a06;
+  --accent-soft: #133622;
+  --btn-hover-bg: #173322;
+  --danger-bg: #b53131;
+  --danger-hover: #cf3e3e;
+  --danger-text: #ff8282;
 
-  --sticky-bg: #c6d959;
-  --sticky-header: #b1c443;
-  --sticky-rule: #798a1f;
-  --sticky-border: #208c4c;
-  --sticky-text: #08120b;
-  --sticky-placeholder: #424d0b;
-  --sticky-btn-bg: #d6e673;
-  --sticky-btn-hover: #b1c443;
+  --sticky-bg: #c4da5b;
+  --sticky-header: #afc744;
+  --sticky-rule: #778a1e;
+  --sticky-border: #2a9c57;
+  --sticky-text: #07120a;
+  --sticky-placeholder: #3e4a0a;
+  --sticky-btn-bg: #d4e874;
+  --sticky-btn-hover: #afc744;
 
   --shadow-pixel: #010302;
-  --dither-solid: #1e422b;
-  --dither-primary-solid: #6bffa3;
-  --grid-main: rgba(51, 217, 112, 0.25);
-  --snap-ghost-border: #52ff97;
-  --snap-ghost-halo: #040906;
+  --dither-solid: #1c422b;
+  --dither-primary-solid: #78ffad;
+  --grid-main: rgba(74, 232, 134, 0.22);
+  --snap-ghost-border: #57fa99;
+  --snap-ghost-halo: #030805;
 }
 
 /* ==========================================================================
-   THEME 4: AMBER (Native Dark)
+   THEME 4: AMBER (Authentic P3 Warm Golden-Apricot Phosphor CRT)
    ========================================================================== */
 [data-theme="amber-crt"] {
-  --bg-desktop: #110c06;
-  --bg-pattern: rgba(245, 166, 35, 0.13);
-  --win-bg: #1b1309;
-  --win-surface: #251a0d;
-  --win-muted: #130d06;
-  --win-border: #9e6816;
-  --btn-shadow: #070402;
-  --win-shadow: rgba(0, 0, 0, 0.86);
-  --title-active-bg: #d98914;
-  --title-active-text: #130d05;
-  --title-inactive-bg: #322311;
-  --title-inactive-text: #cf9438;
-  --text-primary: #ffbf47;
-  --text-secondary: #ba8025;
-  --accent: #ed9b16;
-  --accent-hover: #ffb136;
-  --accent-text: #130d05;
-  --accent-soft: #38250e;
-  --btn-hover-bg: #312210;
-  --danger-bg: #b83228;
-  --danger-hover: #d13e32;
-  --danger-text: #ff7f6e;
+  --bg-desktop: #100a04;
+  --bg-pattern: rgba(250, 174, 48, 0.13);
+  --win-bg: #1a1107;
+  --win-surface: #26190b;
+  --win-muted: #120b04;
+  --win-border: #ad721a;
+  --btn-shadow: #060301;
+  --win-shadow: rgba(0, 0, 0, 0.88);
+  --title-active-bg: #e09119;
+  --title-active-text: #120b03;
+  --title-inactive-bg: #33220f;
+  --title-inactive-text: #d69a3c;
+  --text-primary: #ffc14d;
+  --text-secondary: #c4882b;
+  --accent: #f09e1a;
+  --accent-hover: #ffb840;
+  --accent-text: #120b03;
+  --accent-soft: #3b260d;
+  --btn-hover-bg: #33220f;
+  --danger-bg: #ba3428;
+  --danger-hover: #d44235;
+  --danger-text: #ff8675;
 
-  --sticky-bg: #e3af42;
-  --sticky-header: #cc982b;
-  --sticky-rule: #8f650f;
-  --sticky-border: #9e6816;
-  --sticky-text: #140d06;
+  --sticky-bg: #e6b347;
+  --sticky-header: #cf9c2f;
+  --sticky-rule: #8f6610;
+  --sticky-border: #ad721a;
+  --sticky-text: #140c04;
   --sticky-placeholder: #573b05;
-  --sticky-btn-bg: #edc05f;
-  --sticky-btn-hover: #cc982b;
+  --sticky-btn-bg: #f0c362;
+  --sticky-btn-hover: #cf9c2f;
 
   --shadow-pixel: #050301;
-  --dither-solid: #473116;
-  --dither-primary-solid: #ffc95c;
-  --grid-main: rgba(245, 166, 35, 0.25);
-  --snap-ghost-border: #ffbf47;
-  --snap-ghost-halo: #090603;
+  --dither-solid: #473014;
+  --dither-primary-solid: #ffd06b;
+  --grid-main: rgba(250, 174, 48, 0.22);
+  --snap-ghost-border: #ffc14d;
+  --snap-ghost-halo: #080502;
 }
 
 /* ==========================================================================
-   THEME 5: WARM PUTTY (Light & Dimmed)
+   THEME 5: WARM PUTTY (Classic Beige ABS Workstation & Terracotta Accent)
    ========================================================================== */
 [data-theme="warm-putty"] {
-  --bg-desktop: #635349;
-  --bg-pattern: rgba(24, 16, 12, 0.22);
-  --win-bg: #f3ede2;
-  --win-surface: #fbf8f3;
-  --win-muted: #e4dccf;
-  --win-border: #261e1a;
-  --btn-shadow: #261e1a;
-  --win-shadow: rgba(24, 16, 12, 0.45);
-  --title-active-bg: #8c3828;
-  --title-active-text: #fbf8f3;
-  --title-inactive-bg: #877b72;
-  --title-inactive-text: #f3ede2;
-  --text-primary: #211a16;
-  --text-secondary: #63564e;
-  --accent: #9e412f;
-  --accent-hover: #7d3122;
+  --bg-desktop: #5e4f44;
+  --bg-pattern: rgba(22, 14, 10, 0.24);
+  --win-bg: #efe7d8;
+  --win-surface: #faf6ee;
+  --win-muted: #dfd5c3;
+  --win-border: #261d18;
+  --btn-shadow: #261d18;
+  --win-shadow: rgba(22, 14, 10, 0.45);
+  --title-active-bg: #943928;
+  --title-active-text: #faf6ee;
+  --title-inactive-bg: #85786e;
+  --title-inactive-text: #f3ece0;
+  --text-primary: #211914;
+  --text-secondary: #63554c;
+  --accent: #a8422d;
+  --accent-hover: #853220;
   --accent-text: #ffffff;
-  --accent-soft: #f2dcd7;
-  --btn-hover-bg: #e8dfd2;
-  --danger-bg: #b82828;
-  --danger-hover: #d13232;
-  --danger-text: #a51e1e;
+  --accent-soft: #f0d7d0;
+  --btn-hover-bg: #e6dccb;
+  --danger-bg: #b82a2a;
+  --danger-hover: #d13636;
+  --danger-text: #a31f1f;
 
-  --sticky-bg: #f7e683;
-  --sticky-header: #ebd663;
-  --sticky-rule: #bfa630;
-  --sticky-border: #261e1a;
-  --sticky-text: #211a16;
-  --sticky-placeholder: #6e5c18;
-  --sticky-btn-bg: #fbf0a7;
-  --sticky-btn-hover: #ebd663;
+  --sticky-bg: #f6e47e;
+  --sticky-header: #e8d25d;
+  --sticky-rule: #ba9f29;
+  --sticky-border: #261d18;
+  --sticky-text: #211914;
+  --sticky-placeholder: #6b5916;
+  --sticky-btn-bg: #faf0a5;
+  --sticky-btn-hover: #e8d25d;
 
-  --shadow-pixel: #1c130e;
-  --dither-solid: #d4c8b8;
-  --dither-primary-solid: #662216;
-  --grid-main: rgba(24, 16, 12, 0.32);
-  --snap-ghost-border: #f7e683;
-  --snap-ghost-halo: #261e1a;
+  --shadow-pixel: #1a110c;
+  --dither-solid: #cfc2af;
+  --dither-primary-solid: #692114;
+  --grid-main: rgba(22, 14, 10, 0.34);
+  --snap-ghost-border: #f6e47e;
+  --snap-ghost-halo: #261d18;
 }
 
 [data-theme="warm-putty-dark"] {
-  --bg-desktop: #261e1a;
-  --bg-pattern: rgba(214, 195, 175, 0.14);
-  --win-bg: #1f1815;
-  --win-surface: #2b221e;
-  --win-muted: #16110e;
-  --win-border: #7d6b61;
-  --btn-shadow: #0d0907;
-  --win-shadow: rgba(5, 3, 2, 0.82);
-  --title-active-bg: #8c3828;
-  --title-active-text: #fbf8f3;
-  --title-inactive-bg: #3b302b;
-  --title-inactive-text: #b5a397;
-  --text-primary: #f3ede2;
-  --text-secondary: #b5a397;
-  --accent: #b84a35;
-  --accent-hover: #cf5942;
+  --bg-desktop: #211915;
+  --bg-pattern: rgba(219, 198, 178, 0.13);
+  --win-bg: #29201b;
+  --win-surface: #342923;
+  --win-muted: #1b1411;
+  --win-border: #8c7668;
+  --btn-shadow: #0d0806;
+  --win-shadow: rgba(5, 3, 2, 0.84);
+  --title-active-bg: #9c3e2c;
+  --title-active-text: #faf5ec;
+  --title-inactive-bg: #40332d;
+  --title-inactive-text: #bda99c;
+  --text-primary: #f2eadc;
+  --text-secondary: #bfa99b;
+  --accent: #c7543c;
+  --accent-hover: #de664d;
   --accent-text: #ffffff;
-  --accent-soft: #422620;
-  --btn-hover-bg: #382c26;
-  --danger-bg: #b82828;
-  --danger-hover: #d13232;
-  --danger-text: #ff8578;
+  --accent-soft: #4a2a22;
+  --btn-hover-bg: #40322b;
+  --danger-bg: #b82c2c;
+  --danger-hover: #d43939;
+  --danger-text: #ff8c7d;
 
-  --sticky-bg: #dfc256;
-  --sticky-header: #ccb03f;
-  --sticky-rule: #967c19;
-  --sticky-border: #7d6b61;
+  --sticky-bg: #dec156;
+  --sticky-header: #c9ab3e;
+  --sticky-rule: #917719;
+  --sticky-border: #8c7668;
   --sticky-text: #1c130e;
   --sticky-placeholder: #54450d;
-  --sticky-btn-bg: #ead172;
-  --sticky-btn-hover: #ccb03f;
+  --sticky-btn-bg: #ebd172;
+  --sticky-btn-hover: #c9ab3e;
 
-  --shadow-pixel: #0a0705;
-  --dither-solid: #473831;
-  --dither-primary-solid: #e0725a;
-  --grid-main: rgba(214, 195, 175, 0.22);
-  --snap-ghost-border: #f7e683;
-  --snap-ghost-halo: #0d0907;
+  --shadow-pixel: #0a0604;
+  --dither-solid: #4d3d34;
+  --dither-primary-solid: #e87a61;
+  --grid-main: rgba(219, 198, 178, 0.20);
+  --snap-ghost-border: #f6e47e;
+  --snap-ghost-halo: #0d0806;
 }
 
 /* ==========================================================================
-   THEME 6: COBALT BLUE (Native Dark)
+   THEME 6: COBALT BLUE (Iconic Turbo / Norton Royal Cobalt & Gold)
    ========================================================================== */
 [data-theme="borland-blue"] {
-  --bg-desktop: #061838;
-  --bg-pattern: rgba(103, 184, 255, 0.14);
-  --win-bg: #0c2654;
-  --win-surface: #12326b;
-  --win-muted: #081c40;
-  --win-border: #5299e0;
-  --btn-shadow: #030b1c;
-  --win-shadow: rgba(2, 8, 22, 0.82);
-  --title-active-bg: #d9a414;
-  --title-active-text: #061838;
-  --title-inactive-bg: #193c78;
-  --title-inactive-text: #99c4f2;
-  --text-primary: #f2f7ff;
-  --text-secondary: #8db8e8;
-  --accent: #ebb41e;
-  --accent-hover: #ffd647;
-  --accent-text: #061838;
-  --accent-soft: #1a4387;
-  --btn-hover-bg: #183d80;
-  --danger-bg: #c23030;
-  --danger-hover: #db3b3b;
-  --danger-text: #ff8a8a;
+  --bg-desktop: #071a42;
+  --bg-pattern: rgba(112, 191, 255, 0.14);
+  --win-bg: #0d2966;
+  --win-surface: #143782;
+  --win-muted: #081d4a;
+  --win-border: #5fa8f5;
+  --btn-shadow: #030b1f;
+  --win-shadow: rgba(2, 7, 22, 0.84);
+  --title-active-bg: #e0a918;
+  --title-active-text: #061638;
+  --title-inactive-bg: #1c4287;
+  --title-inactive-text: #a1ccfa;
+  --text-primary: #f3f8ff;
+  --text-secondary: #94bff0;
+  --accent: #f0be2e;
+  --accent-hover: #ffd954;
+  --accent-text: #061638;
+  --accent-soft: #1d4996;
+  --btn-hover-bg: #1b4391;
+  --danger-bg: #c43333;
+  --danger-hover: #de4040;
+  --danger-text: #ff9191;
 
-  --sticky-bg: #ebd060;
-  --sticky-header: #d6b942;
+  --sticky-bg: #edd264;
+  --sticky-header: #d9bc45;
   --sticky-rule: #998018;
-  --sticky-border: #5299e0;
-  --sticky-text: #061838;
+  --sticky-border: #5fa8f5;
+  --sticky-text: #061638;
   --sticky-placeholder: #54450b;
-  --sticky-btn-bg: #f5df82;
-  --sticky-btn-hover: #d6b942;
+  --sticky-btn-bg: #f7e186;
+  --sticky-btn-hover: #d9bc45;
 
-  --shadow-pixel: #020816;
-  --dither-solid: #234f9c;
-  --dither-primary-solid: #ffe066;
-  --grid-main: rgba(103, 184, 255, 0.25);
-  --snap-ghost-border: #ffd647;
-  --snap-ghost-halo: #030b1c;
+  --shadow-pixel: #020817;
+  --dither-solid: #2454ad;
+  --dither-primary-solid: #ffe375;
+  --grid-main: rgba(112, 191, 255, 0.24);
+  --snap-ghost-border: #ffd954;
+  --snap-ghost-halo: #030b1f;
 }
 
 /* ==========================================================================
-   THEME 7: MONOCHROME (Soft Low-Glare Paper & Graphite — Easy on the Eyes)
+   THEME 7: MONOCHROME (Low-Glare Archival Newsprint & Soft Graphite)
    ========================================================================== */
 [data-theme="mono-bw"] {
-  --bg-desktop: #b8b6b0;
-  --bg-pattern: rgba(25, 25, 28, 0.20);
-  --win-bg: #e6e4de;
-  --win-surface: #f2f0ea;
-  --win-muted: #d6d4ce;
-  --win-border: #2b2b2e;
-  --btn-shadow: #2b2b2e;
+  --bg-desktop: #b6b3ab;
+  --bg-pattern: rgba(26, 26, 29, 0.20);
+  --win-bg: #e5e2da;
+  --win-surface: #efece4;
+  --win-muted: #d3d0c7;
+  --win-border: #28292c;
+  --btn-shadow: #28292c;
   --win-shadow: rgba(20, 20, 22, 0.42);
-  --title-active-bg: #323336;
-  --title-active-text: #f2f0ea;
-  --title-inactive-bg: #8a8984;
-  --title-inactive-text: #f2f0ea;
-  --text-primary: #222326;
-  --text-secondary: #5a5b60;
-  --accent: #3d3e42;
-  --accent-hover: #2b2c30;
-  --accent-text: #f2f0ea;
-  --accent-soft: #cfcdc6;
-  --btn-hover-bg: #dad8d2;
+  --title-active-bg: #36383d;
+  --title-active-text: #efece4;
+  --title-inactive-bg: #8c8b85;
+  --title-inactive-text: #efece4;
+  --text-primary: #232428;
+  --text-secondary: #595a60;
+  --accent: #3f4147;
+  --accent-hover: #2c2e33;
+  --accent-text: #efece4;
+  --accent-soft: #ccc9c0;
+  --btn-hover-bg: #d9d6ce;
   --danger-bg: #a83232;
   --danger-hover: #c23b3b;
   --danger-text: #942626;
 
-  --sticky-bg: #e2e0d8;
-  --sticky-header: #cfcdc4;
-  --sticky-rule: #9c9a92;
-  --sticky-border: #2b2b2e;
-  --sticky-text: #222326;
-  --sticky-placeholder: #686762;
-  --sticky-btn-bg: #eceae2;
-  --sticky-btn-hover: #cfcdc4;
+  --sticky-bg: #e3dfd2;
+  --sticky-header: #cfcbb9;
+  --sticky-rule: #999585;
+  --sticky-border: #28292c;
+  --sticky-text: #232428;
+  --sticky-placeholder: #68665c;
+  --sticky-btn-bg: #ede9dc;
+  --sticky-btn-hover: #cfcbb9;
 
-  --shadow-pixel: #1e1e20;
-  --dither-solid: #c4c2bc;
-  --dither-primary-solid: #222326;
-  --grid-main: rgba(30, 30, 34, 0.26);
-  --snap-ghost-border: #222326;
-  --snap-ghost-halo: #f2f0ea;
+  --shadow-pixel: #1c1d20;
+  --dither-solid: #c2bfb7;
+  --dither-primary-solid: #232428;
+  --grid-main: rgba(28, 28, 32, 0.26);
+  --snap-ghost-border: #232428;
+  --snap-ghost-halo: #efece4;
 }
 
 [data-theme="mono-bw-dark"] {
-  --bg-desktop: #161719;
-  --bg-pattern: rgba(210, 210, 205, 0.10);
-  --win-bg: #1f2023;
-  --win-surface: #27292d;
-  --win-muted: #18191c;
-  --win-border: #686b73;
-  --btn-shadow: #0d0e10;
-  --win-shadow: rgba(5, 5, 7, 0.78);
-  --title-active-bg: #3b3e45;
-  --title-active-text: #eae9e4;
-  --title-inactive-bg: #292b30;
-  --title-inactive-text: #92959e;
-  --text-primary: #e2e1dc;
-  --text-secondary: #989ba3;
-  --accent: #4c5059;
-  --accent-hover: #5e636e;
+  --bg-desktop: #151618;
+  --bg-pattern: rgba(212, 211, 205, 0.10);
+  --win-bg: #1e2024;
+  --win-surface: #272a2f;
+  --win-muted: #17191c;
+  --win-border: #6f747e;
+  --btn-shadow: #0c0d0f;
+  --win-shadow: rgba(5, 5, 7, 0.80);
+  --title-active-bg: #3e424b;
+  --title-active-text: #ebeae4;
+  --title-inactive-bg: #2a2d33;
+  --title-inactive-text: #979ba6;
+  --text-primary: #e2e0d8;
+  --text-secondary: #9ca0aa;
+  --accent: #525763;
+  --accent-hover: #656b7a;
   --accent-text: #f2f0ea;
-  --accent-soft: #32353b;
-  --btn-hover-bg: #303238;
+  --accent-soft: #333740;
+  --btn-hover-bg: #31353d;
   --danger-bg: #a83232;
   --danger-hover: #c23b3b;
-  --danger-text: #e07b7b;
+  --danger-text: #e68383;
 
-  --sticky-bg: #2b2d31;
-  --sticky-header: #35383d;
-  --sticky-rule: #52555e;
-  --sticky-border: #686b73;
-  --sticky-text: #e2e1dc;
-  --sticky-placeholder: #888b94;
-  --sticky-btn-bg: #32353b;
-  --sticky-btn-hover: #40444c;
+  --sticky-bg: #2c2f36;
+  --sticky-header: #373b44;
+  --sticky-rule: #575c69;
+  --sticky-border: #6f747e;
+  --sticky-text: #e2e0d8;
+  --sticky-placeholder: #8e929e;
+  --sticky-btn-bg: #343840;
+  --sticky-btn-hover: #434854;
 
   --shadow-pixel: #0a0b0d;
-  --dither-solid: #363940;
-  --dither-primary-solid: #757a87;
-  --grid-main: rgba(210, 210, 205, 0.14);
-  --snap-ghost-border: #d6d5d0;
-  --snap-ghost-halo: #0d0e10;
+  --dither-solid: #383c45;
+  --dither-primary-solid: #7d8394;
+  --grid-main: rgba(212, 211, 205, 0.14);
+  --snap-ghost-border: #d8d7d0;
+  --snap-ghost-halo: #0c0d0f;
 }
 
 /* ==========================================================================

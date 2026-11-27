@@ -12,6 +12,7 @@ import {
   DEFAULT_STATE,
   LEGACY_STATION_MAP
 } from './constants.js';
+import { MAC_ICONS } from './icons.js';
 
 let deferredSaveTimer = null;
 const hostCache = new Map();
@@ -331,7 +332,9 @@ export function applyPreferencesToDOM() {
     dimmerBtn.classList.toggle('hidden', !supportsDimmer);
     const isDim = supportsDimmer && !!state.tealDimmed;
     dimmerBtn.classList.toggle('win80-btn-primary', isDim);
-    dimmerLabel.textContent = isDim ? '☾ Dim' : '☀ Light';
+    dimmerLabel.innerHTML = isDim
+      ? `${MAC_ICONS.moonMini}<span>Dim</span>`
+      : `${MAC_ICONS.sunMini}<span>Light</span>`;
   }
 
   if (state.fontStyle === 'courier-bios') {

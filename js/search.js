@@ -21,6 +21,7 @@ import {
 } from './state.js';
 import { bringWindowToFront, syncWindowHeightToGrid } from './windows.js';
 import { playUiClickSfx, stopRadioPlayback, toggleYouTubeAmbient } from './audio.js';
+import { MAC_ICONS } from './icons.js';
 
 const suggestionCache = new Map();
 const dismissedHistorySet = new Set();
@@ -884,6 +885,18 @@ function mergeLocalAndRemoteSuggestions(immediateList, remoteList, q) {
   return [...immediateList, ...remoteItems].slice(0, 8);
 }
 
+const SUGGESTION_ICON_MAP = {
+  '⌕': MAC_ICONS.search,
+  '◷': MAC_ICONS.watch,
+  '↗': MAC_ICONS.linkArrow,
+  '✎': MAC_ICONS.note,
+  '◰': MAC_ICONS.calendar,
+  '♫': MAC_ICONS.speaker,
+  '◐': MAC_ICONS.palette,
+  '=': MAC_ICONS.equals,
+  '+': MAC_ICONS.plus
+};
+
 function renderSuggestions(items, highlightQuery = '') {
   const box = document.getElementById('search-suggestions');
   const searchInput = document.getElementById('search-input');
@@ -921,8 +934,8 @@ function renderSuggestions(items, highlightQuery = '') {
     leftWrap.className = 'suggestion-left';
 
     const iconSpan = document.createElement('span');
-    iconSpan.className = 'suggestion-icon';
-    iconSpan.textContent = item.icon || '⌕';
+    iconSpan.className = 'suggestion-icon inline-flex items-center justify-center';
+    iconSpan.innerHTML = SUGGESTION_ICON_MAP[item.icon] || MAC_ICONS.search;
     leftWrap.appendChild(iconSpan);
 
     const labelSpan = document.createElement('span');
@@ -989,8 +1002,8 @@ function renderSuggestions(items, highlightQuery = '') {
     label.textContent = `RECENT (${state.searchHistory.length})`;
     const clearAllBtn = document.createElement('button');
     clearAllBtn.type = 'button';
-    clearAllBtn.className = 'suggestion-clear-all-btn';
-    clearAllBtn.textContent = 'Clear history';
+    clearAllBtn.className = 'suggestion-clear-all-btn inline-flex items-center gap-1';
+    clearAllBtn.innerHTML = `${MAC_ICONS.trash}<span>Clear history</span>`;
     clearAllBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();

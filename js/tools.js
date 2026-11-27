@@ -20,6 +20,7 @@ import {
   attachDragBehavior
 } from './windows.js';
 import { playUiClickSfx, playCalcSfx, playTimerDoneChime } from './audio.js';
+import { MAC_ICONS } from './icons.js';
 
 /* ==========================================================================
    1. CALCULATOR (Clean State Machine: Post-Equals Reset, Safe Operators)
@@ -322,7 +323,7 @@ function createStickyWidgetElement(note, animateIn) {
   const pinbar = document.createElement('div');
   pinbar.className = 'sticky-pinbar';
   pinbar.innerHTML =
-    '<span>STICKY</span>' +
+    `<span class="titlebar-title-group">${MAC_ICONS.note}<span>STICKY</span></span>` +
     '<div class="flex items-center gap-1">' +
     '<button type="button" class="sticky-note-btn" data-action="add">+</button>' +
     `<button type="button" class="win80-close-btn" data-action="delete">${PIXEL_X_SVG}</button>` +

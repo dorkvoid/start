@@ -71,9 +71,16 @@ export function persistWindowTop(winEl, left, top) {
   }
 }
 
-/* Pulls any window or sticky note that is off-screen back into the visible viewport */
-export function rescueOffscreenWindows(animate = false) {
+/* Pulls any window or sticky note that is off-screen back into the visible viewport.
+   CRITICAL: Never runs when minimized/hidden or at tiny viewports, and by default
+   only clamps VISUALLY (persist = false) so minimizing or half-screening the browser
+   NEVER overwrites the user's saved home positions! */
+export function rescueOffscreenWindows(animate = false, persist = false) {
+  if (document.hidden || document.visibilityState === 'hidden') return;
   const viewportW = document.documentElement.clientWidth || window.innerWidth;
+  const rawWinH = window.innerHeight || document.documentElement.clientHeight || 0;
+  if (viewportW < 360 || rawWinH < 240) return;
+
   const viewportH = getVisibleCanvasHeight();
   const margin = 24;
   let changed = false;
@@ -110,12 +117,14 @@ export function rescueOffscreenWindows(animate = false) {
       }
       winEl.style.left = `${nextLeft}px`;
       winEl.style.top = `${nextTop}px`;
-      persistWindowTop(winEl, nextLeft, nextTop);
-      changed = true;
+      if (persist) {
+        persistWindowTop(winEl, nextLeft, nextTop);
+        changed = true;
+      }
     }
   });
 
-  if (changed) saveStateDebounced();
+  if (persist && changed) saveStateDebounced();
 }
 
 /* True 2D Column Reflow with Origin-Top Memory & Overlap Prevention:
@@ -125,6 +134,11 @@ export function rescueOffscreenWindows(animate = false) {
      by compressing vertical gaps gracefully when tight, while still keeping all windows on-screen. */
 export function reflowColumnOnHeightChange(sourceWin, prevH, nextH, animate = false) {
   if (!sourceWin || prevH === nextH) return;
+  if (document.hidden || document.visibilityState === 'hidden') return;
+  const viewportW = document.documentElement.clientWidth || window.innerWidth;
+  const rawWinH = window.innerHeight || document.documentElement.clientHeight || 0;
+  if (viewportW < 360 || rawWinH < 240) return;
+
   const step = Number(state.gridSize) || 24;
   const defaultGap = step;
   const viewportH = getVisibleCanvasHeight();
@@ -358,10 +372,37 @@ export function syncWindowHeightToGrid(winEl, animateReflow = false) {
 }
 
 export function syncAllWindowsToGrid() {
+  if (document.hidden || document.visibilityState === 'hidden') return;
+  const viewportW = document.documentElement.clientWidth || window.innerWidth;
+  const rawWinH = window.innerHeight || document.documentElement.clientHeight || 0;
+  if (viewportW < 360 || rawWinH < 240) return;
+
   document.querySelectorAll('.workspace-window').forEach((winEl) => {
     syncWindowHeightToGrid(winEl);
   });
-  rescueOffscreenWindows(false);
+  rescueOffscreenWindows(false, false);
+}
+
+/* Re-applies the user's saved home positions after a viewport resize/unminimize,
+   then visually clamps only if the current viewport is still narrower/shorter. */
+export function restoreLayoutForCurrentViewport() {
+  if (document.hidden || document.visibilityState === 'hidden') return;
+  const viewportW = document.documentElement.clientWidth || window.innerWidth;
+  const rawWinH = window.innerHeight || document.documentElement.clientHeight || 0;
+  if (viewportW < 360 || rawWinH < 240) return;
+
+  restoreWindowPositions(false);
+  (state.stickyNotes || []).forEach((note) => {
+    const widget = document.querySelector(`.sticky-widget[data-sticky-id="${note.id}"]`);
+    if (!widget) return;
+    const rawLeft = Math.max(8, Number(note.left) || 24);
+    const rawTop = Math.max(8, Number(note.top) || 384);
+    const safeLeft = state.snapToGrid ? Math.max(24, snapToGridVal(rawLeft)) : rawLeft;
+    const safeTop = state.snapToGrid ? Math.max(24, snapToGridVal(rawTop)) : rawTop;
+    widget.style.left = `${safeLeft}px`;
+    widget.style.top = `${safeTop}px`;
+  });
+  syncAllWindowsToGrid();
 }
 
 export function getContainerMetrics() {

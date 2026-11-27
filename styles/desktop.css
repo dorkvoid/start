@@ -22,6 +22,80 @@ body {
   padding: 0;
 }
 
+/* Zero-flicker synchronous pre-paint boot guard:
+   Desktop background paints immediately in the saved theme color while
+   windows hydrate to their exact saved positions/visibility before first frame. */
+html[data-booting="1"] .top-menubar,
+html[data-booting="1"] #desktop-canvas {
+  opacity: 0 !important;
+}
+
+html[data-booting="1"] .win80-window,
+html[data-booting="1"] .sticky-widget {
+  animation: none !important;
+}
+
+/* Crisp 1-bit Susan Kare Pixel Icons (theme & inverted-surface aware) */
+.mac-px-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  --icon-fill: var(--win-surface);
+}
+
+.win80-titlebar .mac-px-icon {
+  --icon-fill: var(--title-inactive-bg);
+}
+
+.win80-window.is-active .win80-titlebar .mac-px-icon {
+  --icon-fill: var(--title-active-bg);
+}
+
+.win80-btn-primary .mac-px-icon {
+  --icon-fill: var(--accent);
+}
+
+.sticky-pinbar .mac-px-icon {
+  --icon-fill: var(--sticky-header);
+}
+
+.mac-menubar-tray-btn:hover .mac-px-icon,
+.mac-menubar-tray-btn:active .mac-px-icon,
+.mac-menubar-tray-btn.win80-btn-primary .mac-px-icon {
+  --icon-fill: var(--text-primary);
+}
+
+.titlebar-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 2px solid var(--win-border);
+  padding-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.settings-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+
+.quicklinks-empty-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 body {
   min-height: 100vh;
   display: flex;

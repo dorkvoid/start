@@ -27,12 +27,15 @@ import {
   bringWindowToFront,
   getNextTopZIndex,
   restoreWindowPositions,
+  reflowColumnOnHeightChange,
   syncClockWindowSizeAndReflow,
   syncWindowHeightToGrid,
   syncAllWindowsToGrid,
+  restoreLayoutForCurrentViewport,
   initDraggableWindows,
   initDesktopMarquee
 } from './windows.js';
+import { MAC_ICONS } from './icons.js';
 import { updateClock, cycleClockFace, resetClockRenderCache } from './clock.js';
 import {
   setSearchActionHooks,
@@ -457,6 +460,11 @@ function bindGlobalAndSettingsEvents() {
     restoreWindowPositions(true);
     renderStickyNotes();
     syncAllWindowsToGrid();
+    const clockWin = document.getElementById('win-clock');
+    if (clockWin && !clockWin.classList.contains('is-shaded')) {
+      const clockH = parseInt(clockWin.style.height, 10) || 120;
+      if (clockH > 120) reflowColumnOnHeightChange(clockWin, 120, clockH, true);
+    }
     saveState();
     settingsPanel?.classList.add('hidden');
     settingsBtn?.classList.remove('is-open');
@@ -481,7 +489,18 @@ function bindGlobalAndSettingsEvents() {
   });
 }
 
+function hydrateStaticMacIcons() {
+  document.querySelectorAll('[data-mac-icon]').forEach((slot) => {
+    const key = slot.getAttribute('data-mac-icon');
+    if (key && MAC_ICONS[key]) {
+      slot.innerHTML = MAC_ICONS[key];
+    }
+  });
+}
+
 function init() {
+  hydrateStaticMacIcons();
+
   // Connect cross-module command hooks cleanly
   setSearchActionHooks({
     startTimerSeconds: startTimerFromOmnibar,
@@ -512,6 +531,10 @@ function init() {
   syncAllWindowsToGrid();
   fetchWeather();
   updateClock();
+
+  // Reveal desktop immediately now that exact saved theme, layout, and widgets are hydrated
+  document.documentElement.removeAttribute('data-booting');
+
   setInterval(updateClock, 1000);
 
   bindSearchEvents();
@@ -522,9 +545,21 @@ function init() {
   bindScreensaverEvents();
   bindGlobalAndSettingsEvents();
 
+  // Restore saved home positions cleanly on resize or unminimize (never scrambles layout!)
   window.addEventListener('resize', () => {
+    if (document.hidden || window.innerWidth < 360 || window.innerHeight < 240) return;
     if (resizeClampTimer) clearTimeout(resizeClampTimer);
-    resizeClampTimer = setTimeout(() => syncAllWindowsToGrid(), 120);
+    resizeClampTimer = setTimeout(() => restoreLayoutForCurrentViewport(), 120);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      if (resizeClampTimer) clearTimeout(resizeClampTimer);
+      resizeClampTimer = setTimeout(() => {
+        restoreLayoutForCurrentViewport();
+        updateClock();
+      }, 60);
+    }
   });
 
   if (state.radioPlaying) {

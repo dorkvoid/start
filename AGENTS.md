@@ -82,6 +82,7 @@ The startpage uses clean, zero-build semantic HTML, local CSS stylesheets (zero 
 | `styles/desktop.css` | Strict 1-bit pixel rendering rules, minimal layout utilities, Macintosh SE menu bar, 24px grid canvas, window frames, 4×4 titlebar dither, checkerboard drop shadows, buttons, inputs, and Settings pull-down styling. |
 | `styles/widgets.css` | Search & ghost autocomplete layer, Digital LCD & 2-phase Split-Flap clocks, Quicklinks, Weather + pixel icons, Calendar + hover tooltip, Sticky notes, Calculator, Timer, and Screensaver styles. |
 | `js/constants.js` | Isolated storage keys, search engines, `!bang` shortcuts, default layout/state, grid specs, highlight/group color presets, and WMO weather codes. |
+| `js/icons.js` | Hand-crafted 1-bit Susan Kare-inspired classic Macintosh pixel SVG icon library (Happy Mac, Watch, Folder, Floppy Disk, Font Suitcase, Speaker, Palette, Pencil, Trash Can, etc.) with theme-adaptive `--icon-fill`. |
 | `js/state.js` | `localStorage` persistence, state hydration/normalization, DOM preference sync, grid snap helpers, and clipboard utilities. |
 | `js/audio.js` | 44.1kHz 16-bit PCM `.wav` synthesizer (pooled voices for tactile clicks, close clacks, calc pips, WindowShade zips, dimmer chirps, and 4 timer chimes) + YouTube IFrame API radio player with error recovery and focus guarding. |
 | `js/windows.js` | 24px grid snapping, 2D horizontal-overlap column reflow with `originTop` memory and viewport clamping, z-index manager, leak-free window dragging, shading, and marquee multi-select. |

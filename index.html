@@ -5,6 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="darkreader-lock" />
   <title>New Tab</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h8v1h1v9h-1v2H3v-2H2V2h1V1z' fill='%23121c22'/%3E%3Cpath d='M3 2h8v8H3V2z' fill='%23fbf9f3'/%3E%3Cpath d='M4 3h6v5H4V3z' fill='%23121c22'/%3E%3Cpath d='M5 4h4v3H5V4z' fill='%23fbf9f3'/%3E%3Cpath d='M6 5h1v1H6zM8 5h1v1H8zM6 6h2v1H6zM4 9h1v1H4zM8 9h2v1H8zM4 11h6v1H4z' fill='%23121c22'/%3E%3C/svg%3E"
+  />
+  <!-- Synchronous pre-paint boot script: applies saved theme/font before frame 0 to eliminate default flash -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.setAttribute('data-booting', '1');
+      try {
+        var raw = localStorage.getItem('win87_firefox_startpage_v2') || localStorage.getItem('win87_permanent_vault_v1');
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && typeof s === 'object') {
+            var base = s.theme || 'classic';
+            var eff = base;
+            if (s.tealDimmed) {
+              if (base === 'classic') eff = 'classic-dark';
+              else if (base === 'warm-putty') eff = 'warm-putty-dark';
+              else if (base === 'mono-bw') eff = 'mono-bw-dark';
+            }
+            if (eff && eff !== 'classic') root.setAttribute('data-theme', eff);
+            var f = s.fontStyle === 'courier-bios' ? 'pixelify' : (s.fontStyle || 'dos-vga');
+            root.setAttribute('data-font', f);
+            if (s.gridSize) root.style.setProperty('--grid-size', Number(s.gridSize) + 'px');
+          }
+        }
+      } catch (e) {}
+      setTimeout(function () { root.removeAttribute('data-booting'); }, 600);
+    })();
+  </script>
   <link rel="stylesheet" href="styles/themes.css" />
   <link rel="stylesheet" href="styles/desktop.css" />
   <link rel="stylesheet" href="styles/widgets.css" />
@@ -24,11 +56,17 @@
         <!-- Scrollable Pull-Down Menu (Flush with bottom of menu bar) -->
         <div id="settings-dropdown-panel" class="dropdown-panel hidden">
           <div class="settings-panel-inner">
-            <div class="settings-heading">PREFERENCES</div>
+            <div class="settings-heading-row">
+              <span data-mac-icon="happyMac" class="inline-flex items-center"></span>
+              <span>PREFERENCES</span>
+            </div>
 
             <!-- Color Theme -->
             <div>
-              <label for="quick-theme-select" class="settings-field-label">Color Theme</label>
+              <label for="quick-theme-select" class="settings-label-row">
+                <span data-mac-icon="palette" class="inline-flex items-center"></span>
+                <span>Color Theme</span>
+              </label>
               <select id="quick-theme-select" class="win80-input">
                 <option value="classic">Teal</option>
                 <option value="mono-bw">Monochrome</option>
@@ -42,7 +80,10 @@
 
             <!-- Font Style -->
             <div>
-              <label for="quick-font-select" class="settings-field-label">Font</label>
+              <label for="quick-font-select" class="settings-label-row">
+                <span data-mac-icon="fontCase" class="inline-flex items-center"></span>
+                <span>Font</span>
+              </label>
               <select id="quick-font-select" class="win80-input">
                 <option value="dos-vga">DOS VGA</option>
                 <option value="pixelify">Pixelify Sans</option>
@@ -55,7 +96,10 @@
 
             <!-- Search Engine -->
             <div>
-              <label for="quick-engine-select" class="settings-field-label">Search Engine</label>
+              <label for="quick-engine-select" class="settings-label-row">
+                <span data-mac-icon="search" class="inline-flex items-center"></span>
+                <span>Search Engine</span>
+              </label>
               <select id="quick-engine-select" class="win80-input">
                 <option value="google">Google</option>
                 <option value="ddg">DuckDuckGo</option>
@@ -67,7 +111,10 @@
 
             <!-- Clock Face Style -->
             <div>
-              <label for="quick-clockface-select" class="settings-field-label">Clock Face</label>
+              <label for="quick-clockface-select" class="settings-label-row">
+                <span data-mac-icon="watch" class="inline-flex items-center"></span>
+                <span>Clock Face</span>
+              </label>
               <select id="quick-clockface-select" class="win80-input">
                 <option value="digital">Digital</option>
                 <option value="analog">Analog</option>
@@ -79,7 +126,10 @@
 
             <!-- Weather Settings -->
             <div class="settings-section">
-              <label for="weather-city-input" class="text-secondary">Weather Location &amp; Unit</label>
+              <label for="weather-city-input" class="settings-label-row" style="margin-bottom: 0;">
+                <span data-mac-icon="weather" class="inline-flex items-center"></span>
+                <span>Weather Location &amp; Unit</span>
+              </label>
               <div class="settings-input-row">
                 <input
                   id="weather-city-input"
@@ -126,7 +176,10 @@
 
             <!-- Sound & Radio -->
             <div class="settings-section">
-              <span class="text-secondary">Sound &amp; Radio</span>
+              <span class="settings-label-row" style="margin-bottom: 0;">
+                <span data-mac-icon="speaker" class="inline-flex items-center"></span>
+                <span>Sound &amp; Radio</span>
+              </span>
               <div class="settings-row">
                 <span class="shrink-0">Volume</span>
                 <input
@@ -177,14 +230,17 @@
             <div class="settings-section">
               <div class="grid grid-cols-2 gap-2">
                 <button id="reset-layout-btn" type="button" class="win80-btn">
-                  Reset Layout
+                  <span data-mac-icon="resetGrid" class="inline-flex items-center"></span>
+                  <span>Reset Layout</span>
                 </button>
                 <button id="open-backup-win-btn" type="button" class="win80-btn win80-btn-primary">
-                  Import / JSON
+                  <span data-mac-icon="floppy" class="inline-flex items-center"></span>
+                  <span>Import / JSON</span>
                 </button>
               </div>
               <button id="download-baked-html-btn" type="button" class="win80-btn w-full">
-                Save Standalone .HTML
+                <span data-mac-icon="floppy" class="inline-flex items-center"></span>
+                <span>Save Standalone .HTML</span>
               </button>
             </div>
           </div>
@@ -217,7 +273,7 @@
         <span id="yt-ambient-btn-label">♫</span>
       </button>
       <button id="theme-dimmer-btn" type="button" class="mac-menubar-tray-btn" aria-label="Toggle light or dim mode">
-        <span id="theme-dimmer-label">☀ Light</span>
+        <span id="theme-dimmer-label" class="inline-flex items-center gap-1">Light</span>
       </button>
       <button id="trigger-screensaver-btn" type="button" class="mac-menubar-tray-btn" aria-label="Launch screensaver">
         Zz
@@ -244,7 +300,7 @@
       style="left: 24px; top: 24px; width: 624px; height: 120px; z-index: 25;"
     >
       <div class="win80-titlebar" data-drag-handle="win-search">
-        <span>SEARCH</span>
+        <span class="titlebar-title-group"><span data-mac-icon="search" class="inline-flex items-center"></span><span>SEARCH</span></span>
         <div class="titlebar-lines"></div>
         <button id="search-engine-badge" type="button" class="win80-bar-btn">GGL</button>
       </div>
@@ -287,7 +343,7 @@
       style="left: 672px; top: 24px; width: 312px; height: 120px; z-index: 19;"
     >
       <div class="win80-titlebar" data-drag-handle="win-clock">
-        <span>CLOCK</span>
+        <span class="titlebar-title-group"><span data-mac-icon="watch" class="inline-flex items-center"></span><span>CLOCK</span></span>
         <div class="titlebar-lines"></div>
         <button id="clock-face-badge" type="button" class="win80-bar-btn">DIG</button>
       </div>
@@ -373,7 +429,7 @@
       style="left: 24px; top: 168px; width: 624px; z-index: 18;"
     >
       <div class="win80-titlebar" data-drag-handle="win-quicklinks">
-        <span class="truncate">QUICKLINKS</span>
+        <span class="titlebar-title-group"><span data-mac-icon="folder" class="inline-flex items-center"></span><span class="truncate">QUICKLINKS</span></span>
         <div class="titlebar-lines"></div>
         <div class="flex items-center gap-1 shrink-0">
           <button id="toggle-compact-links-btn" type="button" class="win80-bar-btn">Compact</button>
@@ -427,10 +483,10 @@
       style="left: 672px; top: 168px; width: 312px; height: 192px; z-index: 17;"
     >
       <div class="win80-titlebar" data-drag-handle="win-weather">
-        <span>WEATHER</span>
+        <span class="titlebar-title-group"><span data-mac-icon="weather" class="inline-flex items-center"></span><span>WEATHER</span></span>
         <div class="titlebar-lines"></div>
         <div class="flex items-center gap-1-5">
-          <button id="weather-refresh-btn" type="button" class="win80-icon-btn" aria-label="Refresh weather">↻</button>
+          <button id="weather-refresh-btn" type="button" class="win80-icon-btn" aria-label="Refresh weather"><span data-mac-icon="refresh" class="inline-flex items-center"></span></button>
           <button type="button" data-hide-win="win-weather" class="win80-close-btn" aria-label="Close weather">
             <svg width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">
               <path d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z" fill="#ffffff"/>
@@ -478,7 +534,7 @@
       style="left: 672px; top: 384px; width: 312px; z-index: 16;"
     >
       <div class="win80-titlebar" data-drag-handle="win-calendar">
-        <span>CALENDAR</span>
+        <span class="titlebar-title-group"><span data-mac-icon="calendar" class="inline-flex items-center"></span><span>CALENDAR</span></span>
         <div class="titlebar-lines"></div>
         <button type="button" data-hide-win="win-calendar" class="win80-close-btn" aria-label="Close calendar">
           <svg width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">
@@ -507,8 +563,9 @@
               <span id="cal-drawer-caret" class="shrink-0">▸</span>
               <span id="cal-selected-date-label" class="truncate">NOV 26, 2026</span>
             </button>
-            <button id="cal-clear-day-btn" type="button" class="hidden win80-bar-btn win80-btn-danger-text">
-              Clear
+            <button id="cal-clear-day-btn" type="button" class="hidden win80-bar-btn win80-btn-danger-text inline-flex items-center gap-1">
+              <span data-mac-icon="trash" class="inline-flex items-center"></span>
+              <span>Clear</span>
             </button>
           </div>
 
@@ -546,7 +603,7 @@
       style="left: 288px; top: 384px; width: 240px; height: 264px; z-index: 14;"
     >
       <div class="win80-titlebar" data-drag-handle="win-calc">
-        <span>CALC</span>
+        <span class="titlebar-title-group"><span data-mac-icon="calc" class="inline-flex items-center"></span><span>CALC</span></span>
         <div class="titlebar-lines"></div>
         <button type="button" data-hide-win="win-calc" class="win80-close-btn" aria-label="Close calculator">
           <svg width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">
@@ -563,7 +620,7 @@
 
         <div class="calc-keypad" id="calc-keypad">
           <button type="button" data-calc="C" class="win80-btn col-span-2">C</button>
-          <button type="button" data-calc="BACK" class="win80-btn">⌫</button>
+          <button type="button" data-calc="BACK" class="win80-btn" aria-label="Backspace"><span data-mac-icon="backspace" class="inline-flex items-center"></span></button>
           <button type="button" data-calc="/" class="win80-btn">÷</button>
 
           <button type="button" data-calc="7" class="win80-btn">7</button>
@@ -595,7 +652,7 @@
       style="left: 288px; top: 672px; width: 240px; height: 192px; z-index: 15;"
     >
       <div class="win80-titlebar" data-drag-handle="win-timer">
-        <span>TIMER</span>
+        <span class="titlebar-title-group"><span data-mac-icon="timer" class="inline-flex items-center"></span><span>TIMER</span></span>
         <div class="titlebar-lines"></div>
         <div class="flex items-center gap-1">
           <button id="timer-mode-badge" type="button" class="win80-bar-btn">TMR</button>
@@ -641,7 +698,7 @@
       style="left: 216px; top: 120px; width: min(384px, calc(100vw - 32px)); z-index: 600;"
     >
       <div class="win80-titlebar" data-drag-handle="popup-link-editor">
-        <span id="link-editor-title">ADD LINK</span>
+        <span class="titlebar-title-group"><span data-mac-icon="linkArrow" class="inline-flex items-center"></span><span id="link-editor-title">ADD LINK</span></span>
         <div class="titlebar-lines"></div>
         <button type="button" data-close-win="popup-link-editor" class="win80-close-btn" aria-label="Close link editor">
           <svg width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">
@@ -687,7 +744,7 @@
       style="left: 240px; top: 96px; width: min(456px, calc(100vw - 32px)); z-index: 620;"
     >
       <div class="win80-titlebar" data-drag-handle="popup-backup">
-        <span>IMPORT QUICKLINKS / BACKUP JSON</span>
+        <span class="titlebar-title-group"><span data-mac-icon="floppy" class="inline-flex items-center"></span><span>IMPORT QUICKLINKS / BACKUP JSON</span></span>
         <div class="titlebar-lines"></div>
         <button type="button" data-close-win="popup-backup" class="win80-close-btn" aria-label="Close backup window">
           <svg width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">

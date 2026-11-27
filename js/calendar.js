@@ -5,6 +5,7 @@
 import { CAL_HIGHLIGHT_COLORS, PIXEL_X_SVG } from './constants.js';
 import { state, saveState, saveStateDebounced, formatDateKey, escapeHtml, applyPreferencesToDOM } from './state.js';
 import { bringWindowToFront, syncWindowHeightToGrid } from './windows.js';
+import { MAC_ICONS } from './icons.js';
 
 let calendarViewDate = new Date();
 let selectedCalDateKey = formatDateKey(new Date());
@@ -351,7 +352,7 @@ function renderCalendarSelectedDayTray() {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'win80-icon-btn';
-      editBtn.textContent = '✎';
+      editBtn.innerHTML = MAC_ICONS.pencil;
       editBtn.addEventListener('click', () => {
         editingCalMarkerId = item.id;
         renderCalendarSelectedDayTray();

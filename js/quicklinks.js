@@ -28,6 +28,7 @@ import {
   restoreWindowPositions
 } from './windows.js';
 import { playUiClickSfx } from './audio.js';
+import { MAC_ICONS } from './icons.js';
 
 let editLinksMode = false;
 let renamingGroupName = null;
@@ -282,7 +283,7 @@ function createQuicklinkTileElement(item, groupName) {
     const editItemBtn = document.createElement('button');
     editItemBtn.type = 'button';
     editItemBtn.className = 'win80-icon-btn';
-    editItemBtn.textContent = '✎';
+    editItemBtn.innerHTML = MAC_ICONS.pencil;
     editItemBtn.addEventListener('click', () => openLinkEditor(item.id));
 
     const delItemBtn = document.createElement('button');
@@ -418,7 +419,7 @@ export function renderQuicklinks() {
     if (state.quicklinks.length === 0 && !editLinksMode) {
       const hint = document.createElement('div');
       hint.className = 'quicklinks-empty-hint';
-      hint.textContent = 'No links yet — click Edit, or paste/drop any URL onto the desktop.';
+      hint.innerHTML = `${MAC_ICONS.happyMac}<span>No links yet — click Edit, or paste/drop any URL onto the desktop.</span>`;
       fragment.appendChild(hint);
     } else {
       fragment.appendChild(flatGrid);
@@ -584,7 +585,7 @@ export function renderQuicklinks() {
         editLinksMode && state.groups.length > 1
           ? '<span class="text-secondary cursor-grab shrink-0">::</span>'
           : '';
-      const editPencilHtml = editLinksMode ? '<span class="text-secondary shrink-0">✎</span>' : '';
+      const editPencilHtml = editLinksMode ? `<span class="text-secondary shrink-0 inline-flex items-center">${MAC_ICONS.pencil}</span>` : '';
       titleBtn.innerHTML = `${dragGripHtml}<span>${isCollapsed ? '▸' : '▾'}</span>${dotHtml}<span class="truncate">${escapeHtml(groupName.toUpperCase())} (${groupLinks.length})</span>${editPencilHtml}`;
       titleBtn.addEventListener('click', () => {
         if (editLinksMode) {
@@ -672,7 +673,7 @@ export function renderQuicklinks() {
       if (groupLinks.length === 0 && !editLinksMode) {
         const hint = document.createElement('div');
         hint.className = 'quicklinks-empty-hint';
-        hint.textContent = 'No links yet — click Edit, or paste/drop a URL onto the desktop.';
+        hint.innerHTML = `${MAC_ICONS.happyMac}<span>No links yet — click Edit, or paste/drop a URL onto the desktop.</span>`;
         box.appendChild(hint);
       } else {
         const grid = document.createElement('div');
@@ -820,6 +821,7 @@ export async function downloadBakedStandaloneHtml() {
   const cssFiles = ['styles/themes.css', 'styles/desktop.css', 'styles/widgets.css'];
   const jsFiles = [
     'js/constants.js',
+    'js/icons.js',
     'js/state.js',
     'js/audio.js',
     'js/windows.js',
