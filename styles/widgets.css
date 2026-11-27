@@ -1318,7 +1318,7 @@
   inset: 0;
   z-index: 20000;
   background-color: #04060c;
-  cursor: pointer;
+  cursor: none;
   user-select: none;
 }
 
