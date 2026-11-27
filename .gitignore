@@ -1,0 +1,12 @@
+# Personal backups & exported data
+win87-backup.json
+*.backup.json
+*-backup.json
+*-baked.html
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

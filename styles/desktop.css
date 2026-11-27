@@ -1,0 +1,993 @@
+/* ==========================================================================
+   DESKTOP WORKSPACE, MENUBAR, WINDOWS, BUTTONS, INPUTS & LAYOUT UTILITIES
+   Zero external CSS framework dependency — crisp 1-bit pixel retro UI
+   ========================================================================== */
+
+/* Force strict 1-bit pixelation: no anti-aliasing and no synthetic bold smearing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  font-family: var(--font-main);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 1.25;
+  background-color: var(--bg-desktop);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  user-select: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Core Minimal Layout Utilities (replaces Tailwind Play CDN cleanly) */
+.hidden { display: none !important; }
+.block { display: block; }
+.inline-block { display: inline-block; }
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.grid { display: grid; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-1 { flex: 1 1 0%; }
+.shrink-0 { flex-shrink: 0; }
+.items-center { align-items: center; }
+.items-baseline { align-items: baseline; }
+.items-stretch { align-items: stretch; }
+.items-start { align-items: flex-start; }
+.self-end { align-self: flex-end; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.inset-0 { inset: 0; }
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+.min-w-0 { min-width: 0; }
+.min-h-0 { min-height: 0; }
+.ml-auto { margin-left: auto; }
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.break-words { overflow-wrap: break-word; word-break: break-word; }
+.cursor-pointer { cursor: pointer; }
+.cursor-grab { cursor: grab; }
+.pointer-events-none { pointer-events: none; }
+.select-none { user-select: none; }
+.invisible { visibility: hidden; }
+.opacity-40 { opacity: 0.4; }
+.opacity-60 { opacity: 0.6; }
+.overflow-hidden { overflow: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.overflow-x-hidden { overflow-x: hidden; }
+.text-secondary { color: var(--text-secondary); }
+.text-primary { color: var(--text-primary); }
+.text-accent { color: var(--accent); }
+.text-danger { color: var(--danger-text); }
+.hover-underline:hover { text-decoration: underline; }
+.hover-primary:hover { color: var(--text-primary); }
+
+.gap-0-5 { gap: 2px; }
+.gap-1 { gap: 4px; }
+.gap-1-5 { gap: 6px; }
+.gap-2 { gap: 8px; }
+.gap-2-5 { gap: 10px; }
+
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.col-span-2 { grid-column: span 2 / span 2; }
+
+/* Authentic 1980s/90s Stepped Frame Animations (Zero blurry fractional scaling) */
+@keyframes winPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    clip-path: inset(0 0 65% 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0);
+    clip-path: inset(0 0 25% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: none;
+  }
+}
+
+@keyframes dropdownSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    clip-path: inset(0 0 70% 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0);
+    clip-path: inset(0 0 30% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: none;
+  }
+}
+
+@keyframes drawerReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer {
+  animation: drawerReveal 120ms steps(3, end) both;
+}
+
+@keyframes stickySpawnIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    clip-path: inset(0 0 65% 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0);
+    clip-path: inset(0 0 25% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: none;
+  }
+}
+
+@keyframes stickyCloseOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+/* ==========================================================================
+   CLASSIC MACINTOSH SE TOP MENU BAR (No Apple Icon)
+   ========================================================================== */
+.top-menubar {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  background-color: var(--win-surface);
+  border-bottom: 2px solid var(--win-border);
+  min-height: 28px;
+  padding: 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+/* Classic Macintosh CRT Rounded Pixel Screen Corners on Menu Bar */
+.top-menubar::before,
+.top-menubar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 10001;
+}
+
+.top-menubar::before {
+  left: 0;
+  background:
+    linear-gradient(to right, var(--shadow-pixel) 4px, var(--win-border) 4px, var(--win-border) 5px, transparent 5px) 0 0 / 6px 1px no-repeat,
+    linear-gradient(to right, var(--shadow-pixel) 2px, var(--win-border) 2px, var(--win-border) 3px, transparent 3px) 0 1px / 6px 1px no-repeat,
+    linear-gradient(to right, var(--shadow-pixel) 1px, var(--win-border) 1px, var(--win-border) 2px, transparent 2px) 0 2px / 6px 1px no-repeat,
+    linear-gradient(to right, var(--shadow-pixel) 1px, var(--win-border) 1px, var(--win-border) 2px, transparent 2px) 0 3px / 6px 1px no-repeat,
+    linear-gradient(to right, var(--win-border) 1px, transparent 1px) 0 4px / 6px 1px no-repeat;
+}
+
+.top-menubar::after {
+  right: 0;
+  background:
+    linear-gradient(to left, var(--shadow-pixel) 4px, var(--win-border) 4px, var(--win-border) 5px, transparent 5px) 0 0 / 6px 1px no-repeat,
+    linear-gradient(to left, var(--shadow-pixel) 2px, var(--win-border) 2px, var(--win-border) 3px, transparent 3px) 0 1px / 6px 1px no-repeat,
+    linear-gradient(to left, var(--shadow-pixel) 1px, var(--win-border) 1px, var(--win-border) 2px, transparent 2px) 0 2px / 6px 1px no-repeat,
+    linear-gradient(to left, var(--shadow-pixel) 1px, var(--win-border) 1px, var(--win-border) 2px, transparent 2px) 0 3px / 6px 1px no-repeat,
+    linear-gradient(to left, var(--win-border) 1px, transparent 1px) 0 4px / 6px 1px no-repeat;
+}
+
+.menubar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.menubar-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.mac-menubar-item {
+  position: relative;
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 1;
+  padding: 5px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: none;
+}
+
+/* Active top-bar window toggles stay flat Mac menu text; closed items appear dimmed */
+.mac-menubar-item.win80-btn-primary {
+  background-color: transparent;
+  background-image: none;
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.mac-menubar-item[data-toggle-win]:not(.win80-btn-primary) {
+  color: var(--text-secondary);
+  opacity: 0.48;
+}
+
+.mac-menubar-item:hover,
+.mac-menubar-item:active,
+.mac-menubar-item.is-open {
+  background-color: var(--text-primary) !important;
+  background-image: none !important;
+  color: var(--win-surface) !important;
+  opacity: 1 !important;
+  transform: none;
+  box-shadow: none;
+}
+
+.mac-menubar-tray-btn {
+  position: relative;
+  background-color: var(--win-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--win-border);
+  box-shadow: 1px 1px 0 var(--btn-shadow);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+  margin: 3px 0;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: none;
+}
+
+.mac-menubar-tray-btn:hover,
+.mac-menubar-tray-btn:active,
+.mac-menubar-tray-btn.win80-btn-primary,
+.mac-menubar-tray-btn.win80-btn-primary:hover {
+  background-color: var(--text-primary);
+  background-image: none;
+  color: var(--win-surface);
+}
+
+.mac-menubar-tray-btn.is-error {
+  background-color: var(--danger-bg);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   DESKTOP CANVAS, 24PX GRID CROSSES, SNAP GHOST & MARQUEE SELECTION
+   ========================================================================== */
+#desktop-canvas {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: auto;
+  padding: 24px;
+  min-height: calc(100vh - 30px);
+}
+
+#desktop-canvas.snap-grid-overlay {
+  background-image:
+    conic-gradient(from 0deg at 2px 2px, transparent 270deg, var(--grid-main) 270deg),
+    conic-gradient(from 0deg at 6px 2px, transparent 270deg, var(--grid-main) 270deg),
+    conic-gradient(from 0deg at 2px 2px, transparent 270deg, var(--grid-main) 270deg),
+    radial-gradient(var(--bg-pattern) 1px, transparent 0);
+  background-size:
+    var(--grid-size, 24px) var(--grid-size, 24px),
+    var(--grid-size, 24px) var(--grid-size, 24px),
+    var(--grid-size, 24px) var(--grid-size, 24px),
+    4px 4px;
+  background-position:
+    -1px -3px,
+    -3px -1px,
+    -1px 1px,
+    0 0;
+}
+
+#grid-snap-ghost {
+  position: absolute;
+  border: 3px dotted var(--snap-ghost-border);
+  outline: 2px dashed var(--snap-ghost-halo);
+  outline-offset: -5px;
+  box-shadow: 0 0 0 2px var(--snap-ghost-halo);
+  background: transparent;
+  pointer-events: none;
+  z-index: 550;
+  transition:
+    transform 90ms steps(3, end),
+    width 90ms steps(3, end),
+    height 90ms steps(3, end);
+}
+
+#desktop-marquee-box {
+  position: absolute;
+  border: 2px dashed var(--snap-ghost-border);
+  outline: 2px solid var(--snap-ghost-halo);
+  background-color: var(--accent-soft);
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 900;
+}
+
+.workspace-window.is-multi-selected {
+  outline: 3px dashed var(--snap-ghost-border);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   RETRO WINDOW FRAME, CHECKERBOARD DROP SHADOWS & TITLEBARS
+   ========================================================================== */
+.win80-window {
+  background-color: var(--win-bg);
+  border: 2px solid var(--win-border);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  contain: layout style;
+  animation: winPopIn 150ms steps(3, end);
+}
+
+/* 50% Pixel Checkerboard Drop Shadow on Windows, Stickies, Dropdowns & Tooltip */
+.win80-window::after,
+.sticky-widget::after,
+.dropdown-panel:not(#search-suggestions)::after,
+#cal-hover-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: -8px;
+  bottom: -8px;
+  pointer-events: none;
+  background-image: conic-gradient(
+    var(--shadow-pixel) 90deg,
+    transparent 90deg 180deg,
+    var(--shadow-pixel) 180deg 270deg,
+    transparent 270deg
+  );
+  background-size: 4px 4px;
+  clip-path: polygon(
+    calc(100% - 6px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px)
+  );
+}
+
+.win80-window.is-active::after,
+.sticky-widget.is-active::after {
+  top: 6px;
+  left: 6px;
+  right: -10px;
+  bottom: -10px;
+  clip-path: polygon(
+    calc(100% - 8px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px)
+  );
+}
+
+.win80-window.is-dragging,
+.sticky-widget.is-dragging {
+  will-change: transform;
+  user-select: none;
+}
+
+.win80-window.is-dragging::after,
+.sticky-widget.is-dragging::after {
+  top: 8px;
+  left: 8px;
+  right: -12px;
+  bottom: -12px;
+  clip-path: polygon(
+    calc(100% - 10px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 10px),
+    calc(100% - 10px) calc(100% - 10px)
+  );
+}
+
+.win80-window.is-settling,
+.sticky-widget.is-settling {
+  transition:
+    left 140ms steps(4, end),
+    top 140ms steps(4, end),
+    height 140ms steps(4, end),
+    transform 140ms steps(4, end) !important;
+}
+
+.win80-titlebar {
+  background-color: var(--title-inactive-bg);
+  color: var(--title-inactive-text);
+  border-bottom: 2px solid var(--win-border);
+  height: 32px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    background-color 140ms steps(3, end),
+    color 140ms steps(3, end);
+}
+
+.win80-titlebar:active {
+  cursor: grabbing;
+}
+
+.win80-window.is-active .win80-titlebar {
+  background-color: var(--title-active-bg);
+  color: var(--title-active-text);
+}
+
+/* 4x4 Pixel Checkerboard Dither Strip in Titlebar */
+.titlebar-lines {
+  flex: 1 1 8px;
+  min-width: 8px;
+  height: 12px;
+  margin: 0 4px;
+  background-image: conic-gradient(
+    currentColor 90deg,
+    transparent 90deg 180deg,
+    currentColor 180deg 270deg,
+    transparent 270deg
+  );
+  background-size: 4px 4px;
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.win80-window.is-active .titlebar-lines {
+  opacity: 0.48;
+}
+
+/* Rolled-up / Shaded Window State (Exact 24px Grid Height) */
+.win80-window.is-shaded {
+  height: 24px !important;
+  min-height: 24px !important;
+  overflow: hidden;
+}
+
+.win80-window.is-shaded > :not(.win80-titlebar) {
+  display: none !important;
+}
+
+.win80-window.is-shaded .win80-titlebar {
+  height: 20px;
+  border-bottom: none;
+}
+
+/* Classic Macintosh Finder Double-Line Subheader Bar */
+.mac-double-rule {
+  border-bottom: 4px double var(--win-border);
+}
+
+/* Recessed Footer Bar */
+.dither-recessed-bar {
+  background-color: var(--win-muted);
+  flex-shrink: 0;
+}
+
+/* Dropdown Panel Base */
+.dropdown-panel {
+  background-color: var(--win-bg);
+  border: 2px solid var(--win-border);
+  box-shadow: none;
+  transform-origin: top center;
+  animation: dropdownSlideIn 120ms steps(3, end);
+}
+
+/* ==========================================================================
+   BUTTONS, ICON CONTROLS & FORM INPUTS
+   ========================================================================== */
+.win80-btn {
+  position: relative;
+  background-color: var(--win-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--win-border);
+  box-shadow: 2px 2px 0 var(--btn-shadow);
+  font-size: 16px;
+  line-height: 1;
+  padding: 5px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background-color 60ms var(--ease-btn-step),
+    color 60ms var(--ease-btn-step),
+    transform 60ms var(--ease-btn-step),
+    box-shadow 60ms var(--ease-btn-step);
+}
+
+.win80-btn:hover {
+  background-color: var(--win-surface);
+  background-image: conic-gradient(
+    var(--dither-solid) 90deg,
+    var(--win-surface) 90deg 180deg,
+    var(--dither-solid) 180deg 270deg,
+    var(--win-surface) 270deg
+  );
+  background-size: 4px 4px;
+  color: var(--text-primary);
+  transform: translate3d(-1px, -1px, 0);
+  box-shadow: 3px 3px 0 var(--btn-shadow);
+}
+
+.win80-btn:active {
+  transform: translate3d(1px, 1px, 0);
+  box-shadow: none;
+}
+
+.win80-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.win80-btn-primary:hover {
+  background-color: var(--accent);
+  background-image: conic-gradient(
+    var(--dither-primary-solid) 90deg,
+    var(--accent) 90deg 180deg,
+    var(--dither-primary-solid) 180deg 270deg,
+    var(--accent) 270deg
+  );
+  background-size: 4px 4px;
+  color: var(--accent-text);
+}
+
+.win80-btn-danger-text,
+.win80-bar-btn.win80-btn-danger-text {
+  color: var(--danger-text);
+}
+
+.win80-bar-btn {
+  background-color: var(--win-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--win-border);
+  padding: 2px 6px;
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 60ms var(--ease-btn-step),
+    color 60ms var(--ease-btn-step),
+    transform 60ms var(--ease-btn-step);
+}
+
+.win80-bar-btn:hover {
+  background-color: var(--win-surface);
+  background-image: conic-gradient(
+    var(--dither-solid) 90deg,
+    var(--win-surface) 90deg 180deg,
+    var(--dither-solid) 180deg 270deg,
+    var(--win-surface) 270deg
+  );
+  background-size: 4px 4px;
+  color: var(--text-primary);
+  transform: translate3d(-1px, -1px, 0);
+}
+
+.win80-bar-btn:active {
+  transform: translate3d(1px, 1px, 0);
+}
+
+.win80-bar-btn.is-active {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.win80-bar-btn.is-active:hover {
+  background-color: var(--accent);
+  background-image: conic-gradient(
+    var(--dither-primary-solid) 90deg,
+    var(--accent) 90deg 180deg,
+    var(--dither-primary-solid) 180deg 270deg,
+    var(--accent) 270deg
+  );
+  background-size: 4px 4px;
+  color: var(--accent-text);
+}
+
+/* Yellow Done Button in Quicklinks Edit Mode */
+.win80-btn-yellow,
+.win80-bar-btn.win80-btn-yellow {
+  background-color: #facc15 !important;
+  color: #111418 !important;
+  border-color: #111418 !important;
+}
+
+.win80-btn-yellow:hover,
+.win80-bar-btn.win80-btn-yellow:hover {
+  background-color: #facc15 !important;
+  background-image: conic-gradient(
+    #eab308 90deg,
+    #fde047 90deg 180deg,
+    #eab308 180deg 270deg,
+    #fde047 270deg
+  ) !important;
+  background-size: 4px 4px !important;
+  color: #111418 !important;
+}
+
+.win80-close-btn {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  background-color: var(--danger-bg);
+  color: #ffffff;
+  border: 2px solid #111418;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 60ms var(--ease-btn-step),
+    transform 60ms var(--ease-btn-step);
+}
+
+.win80-close-btn:hover {
+  background-color: var(--danger-bg);
+  background-image: conic-gradient(
+    var(--danger-hover) 90deg,
+    var(--danger-bg) 90deg 180deg,
+    var(--danger-hover) 180deg 270deg,
+    var(--danger-bg) 270deg
+  );
+  background-size: 4px 4px;
+  transform: translate3d(-1px, -1px, 0);
+}
+
+.win80-close-btn:active {
+  transform: translate3d(1px, 1px, 0);
+}
+
+.win80-icon-btn {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  background-color: var(--win-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--win-border);
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  line-height: 1;
+  transition:
+    background-color 60ms var(--ease-btn-step),
+    transform 60ms var(--ease-btn-step);
+}
+
+.win80-icon-btn:hover {
+  background-color: var(--win-surface);
+  background-image: conic-gradient(
+    var(--dither-solid) 90deg,
+    var(--win-surface) 90deg 180deg,
+    var(--dither-solid) 180deg 270deg,
+    var(--win-surface) 270deg
+  );
+  background-size: 4px 4px;
+  transform: translate3d(-1px, -1px, 0);
+}
+
+.win80-icon-btn:active {
+  transform: translate3d(1px, 1px, 0);
+}
+
+.win80-input {
+  background-color: var(--win-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--win-border);
+  padding: 6px 10px;
+  font-size: 16px;
+  line-height: 1.2;
+  outline: none;
+  user-select: text;
+  transition: box-shadow 90ms steps(2, end);
+}
+
+.win80-input:focus {
+  box-shadow: inset 2px 2px 0 var(--accent);
+}
+
+.win80-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.72;
+}
+
+.win80-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SETTINGS PULL-DOWN PANEL
+   ========================================================================== */
+#settings-dropdown-panel {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 328px;
+  max-width: calc(100vw - 24px);
+  z-index: 10000;
+}
+
+.settings-panel-inner {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--win-border) var(--win-muted);
+}
+
+.settings-heading {
+  border-bottom: 2px solid var(--win-border);
+  padding-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.settings-section {
+  padding-top: 8px;
+  border-top: 2px solid var(--win-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-field-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-input-row {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Prevent wide <select> and <input> elements from clipping or wrapping in Settings */
+#settings-dropdown-panel select,
+#settings-dropdown-panel input[type="text"] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 8px;
+}
+
+#settings-dropdown-panel .settings-row select {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+#settings-dropdown-panel .settings-input-row input[type="text"] {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+#settings-dropdown-panel .win80-btn {
+  padding: 5px 8px;
+}
+
+/* Square Horizontal Volume Slider */
+.retro-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  background-color: var(--win-surface);
+  border: 2px solid var(--win-border);
+  box-shadow: inset 1px 1px 0 var(--btn-shadow);
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  margin: 0;
+}
+
+.retro-volume-slider::-webkit-slider-runnable-track {
+  height: 12px;
+  background: transparent;
+  border: none;
+}
+
+.retro-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent);
+  border: 2px solid var(--win-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.retro-volume-slider::-moz-range-track {
+  height: 12px;
+  background: transparent;
+  border: none;
+}
+
+.retro-volume-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent);
+  border: 2px solid var(--win-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   MODAL POPUPS (LINK EDITOR & BACKUP/IMPORT)
+   ========================================================================== */
+.popup-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--win-border);
+}
+
+.backup-status-banner {
+  padding: 8px;
+  border: 2px solid var(--win-border);
+  background-color: var(--accent-soft);
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
